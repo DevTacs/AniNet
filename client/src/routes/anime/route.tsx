@@ -2,11 +2,11 @@ import DesktopLayout from "@/components/header/desktop-layout"
 import MobileLayout from "@/components/header/mobile-layout"
 import VideoCall from "@/components/watch-together/video-call"
 import {api} from "@/configs/axios.config"
-import {Outlet, createRootRoute, useNavigate} from "@tanstack/react-router"
+import {Outlet, createFileRoute, useNavigate} from "@tanstack/react-router"
 import {Menu, X} from "lucide-react"
 import {useState} from "react"
 
-export const Route = createRootRoute({
+export const Route = createFileRoute("/anime")({
     component: RootComponent,
     loader: async () => {
         const response = await api.get("/auth/authenticated")
