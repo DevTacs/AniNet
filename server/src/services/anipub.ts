@@ -1,4 +1,4 @@
-const BASE_URL = "https://api.anipub.xyz"
+const BASE_URL = "https://anipub.org"
 
 async function request(path: string) {
     const response = await fetch(`${BASE_URL}${path}`, {
@@ -18,7 +18,7 @@ function fixImages<T>(value: T): T {
     for (const key of ["ImagePath", "Cover", "Image", "image"]) {
         const image = result[key]
         if (typeof image === "string" && image && !/^https?:\/\//i.test(image)) {
-            result[key] = `https://anipub.xyz/${image.replace(/^\/+/, "")}`
+            result[key] = `https://anipub.org/${image.replace(/^\/+/, "")}`
         }
     }
     return result as T
