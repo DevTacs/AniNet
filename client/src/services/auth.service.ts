@@ -19,6 +19,16 @@ export const registerUserAsync = async (user: RegisterSchemaInfer) => {
     }
 }
 
+export const exchangeGoogleCodeAsync = async (code: string) => {
+    try {
+        const response = await api.post("/auth/google/exchange", {code})
+        return response.data
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+}
+
 export const logoutUserAsync = async () => {
     try {
         await api.delete("/auth/logout")

@@ -1,8 +1,23 @@
 import {Request, Response} from "express"
 import {AuthUser} from "../types/auth.type.js"
 import jwt, {JwtPayload} from "jsonwebtoken"
+import crypto from "node:crypto"
 import User from "../models/users.model.js"
 import bcrypt from "bcrypt"
+
+const GOOGLE_CODE_TTL_MS = 60_000
+const pendingGoogleCodes = new Map<
+    string,
+    {payload: JwtPayload; expiresAt: number}
+>()
+
+const pruneExpiredGoogleCodes = (now: number) => {
+    for (const [code, entry] of pendingGoogleCodes) {
+        if (entry.expiresAt <= now) {
+            pendingGoogleCodes.delete(code)
+        }
+    }
+}
 
 const authCookieOptions = (req: Request) => ({
     httpOnly: true,
@@ -24,12 +39,42 @@ export const googleCallbackAsync = async (req: Request, res: Response) => {
         email: user.email,
         avatar: user.avatar,
     }
-    const token = jwt.sign(payload, process.env.JWT_SECRET!, {
+
+    const now = Date.now()
+    pruneExpiredGoogleCodes(now)
+
+    const code = crypto.randomBytes(32).toString("hex")
+    pendingGoogleCodes.set(code, {
+        payload,
+        expiresAt: now + GOOGLE_CODE_TTL_MS,
+    })
+
+    const clientUrl = (process.env.CLIENT_URL ?? "").replace(/\/+$/, "")
+    res.redirect(`${clientUrl}/auth/callback?code=${encodeURIComponent(code)}`)
+}
+
+export const exchangeGoogleCodeAsync = async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store")
+    const code = typeof req.body?.code === "string" ? req.body.code : ""
+    if (!code) {
+        return res.status(400).json({message: "Missing authorization code"})
+    }
+
+    const entry = pendingGoogleCodes.get(code)
+    pendingGoogleCodes.delete(code)
+
+    if (!entry || entry.expiresAt <= Date.now()) {
+        return res
+            .status(401)
+            .json({message: "Invalid or expired authorization code"})
+    }
+
+    const token = jwt.sign(entry.payload, process.env.JWT_SECRET!, {
         expiresIn: "1d",
     })
 
     res.cookie("authToken", token, authCookieOptions(req))
-    res.redirect(`${process.env.CLIENT_URL}/anime/browse`)
+    return res.json({user: entry.payload, message: "Login successful"})
 }
 
 export const getUserFromCookieAsync = async (req: Request, res: Response) => {

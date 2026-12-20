@@ -2,6 +2,7 @@ import express from "express"
 import passport from "passport"
 import jwt from "jsonwebtoken"
 import {
+    exchangeGoogleCodeAsync,
     getMeAsync,
     getUserFromCookieAsync,
     googleCallbackAsync,
@@ -25,6 +26,7 @@ router.get(
     passport.authenticate("google", {session: false}),
     googleCallbackAsync,
 )
+router.post("/google/exchange", exchangeGoogleCodeAsync)
 router.get("/authenticated", getUserFromCookieAsync)
 router.get("/me", isAuthenticated, getMeAsync)
 router.post(
