@@ -66,9 +66,10 @@ function leaveCurrentRoom(io, socket) {
     });
 }
 export function attachWatchTogetherSocket(httpServer) {
+    const clientOrigin = process.env.CLIENT_URL?.trim().replace(/\/+$/, "");
     const io = new Server(httpServer, {
         cors: {
-            origin: process.env.CLIENT_URL || true,
+            origin: clientOrigin || true,
             credentials: true,
         },
     });
@@ -210,28 +211,43 @@ export function attachWatchTogetherSocket(httpServer) {
                 return;
             const animeId = typeof payload?.animeId === "string"
                 ? payload.animeId.trim()
-                : "";
+                : typeof payload?.animeId === "number" &&
+                    Number.isFinite(payload.animeId)
+                    ? String(payload.animeId)
+                    : "";
             const episodeSrc = typeof payload?.episodeSrc === "string"
                 ? payload.episodeSrc.trim()
                 : "";
             if (!animeId || !episodeSrc)
                 return;
+            const episodeNumber = typeof payload?.episodeNumber === "number" &&
+                Number.isFinite(payload.episodeNumber)
+                ? payload.episodeNumber
+                : null;
+            const title = typeof payload?.title === "string" && payload.title.trim()
+                ? payload.title.trim().slice(0, 120)
+                : `Anime #${animeId}`;
             const nowWatching = {
                 animeId,
-                title: typeof payload?.title === "string" &&
-                    payload.title.trim()
-                    ? payload.title.trim().slice(0, 120)
-                    : `Anime #${animeId}`,
-                episodeNumber: typeof payload?.episodeNumber === "number" &&
-                    Number.isFinite(payload.episodeNumber)
-                    ? payload.episodeNumber
-                    : null,
+                title,
+                episodeNumber,
                 episodeSrc,
                 updatedBy: member.username,
+                updatedBySocketId: socket.id,
                 updatedAt: Date.now(),
             };
             room.nowWatching = nowWatching;
+            const syncMessage = {
+                id: crypto.randomUUID(),
+                socketId: "system",
+                username: "System",
+                text: `${member.username} synced ${title}${episodeNumber !== null ? ` • Ep ${episodeNumber}` : ""}`,
+                timestamp: nowWatching.updatedAt,
+                system: true,
+            };
+            appendMessage(room, syncMessage);
             io.to(roomCode).emit("room:watching-updated", nowWatching);
+            io.to(roomCode).emit("room:chat-message", syncMessage);
         });
         const forwardSignal = (event, payload) => {
             const roomCode = getMemberRoomCode(socket);

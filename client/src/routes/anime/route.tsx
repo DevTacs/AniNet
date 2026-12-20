@@ -39,9 +39,28 @@ function RootComponent() {
         readRoomParamFromUrl(),
     )
 
+    const navigateToWatching = useCallback(
+        (target: {animeId: string; episodeSrc: string}) => {
+            try {
+                localStorage.setItem(
+                    `anime-${target.animeId}-episode`,
+                    target.episodeSrc,
+                )
+            } catch {
+                // Ignore storage errors
+            }
+            void navigate({
+                to: "/anime/watch/$id",
+                params: {id: target.animeId},
+            })
+        },
+        [navigate],
+    )
+
     const watchParty = useWatchParty({
         user: data,
         initialRoomCode: inviteRoomCode,
+        onRemoteWatchingUpdate: navigateToWatching,
     })
 
     const isCallOpen = openCall || Boolean(data && inviteRoomCode)
@@ -67,23 +86,14 @@ function RootComponent() {
 
     const handleJumpToWatching = useCallback(() => {
         if (!watchParty.nowWatching) return
-        try {
-            localStorage.setItem(
-                `anime-${watchParty.nowWatching.animeId}-episode`,
-                watchParty.nowWatching.episodeSrc,
-            )
-        } catch {
-            // Ignore storage errors
-        }
-        void navigate({
-            to: "/anime/watch/$id",
-            params: {id: watchParty.nowWatching.animeId},
-        })
-    }, [navigate, watchParty.nowWatching])
+        navigateToWatching(watchParty.nowWatching)
+    }, [navigateToWatching, watchParty.nowWatching])
 
     const contextValue = useMemo(
         () => ({
             activeRoom: watchParty.activeRoom,
+            isConnected: watchParty.isConnected,
+            currentSocketId: watchParty.currentSocketId,
             nowWatching: watchParty.nowWatching,
             followHost: watchParty.followHost,
             syncWatching: watchParty.syncWatching,
@@ -91,6 +101,8 @@ function RootComponent() {
         }),
         [
             watchParty.activeRoom,
+            watchParty.isConnected,
+            watchParty.currentSocketId,
             watchParty.nowWatching,
             watchParty.followHost,
             watchParty.syncWatching,

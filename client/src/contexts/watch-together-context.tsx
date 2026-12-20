@@ -3,6 +3,8 @@ import type {NowWatchingState} from "@/components/watch-together/types"
 
 export type WatchTogetherContextValue = {
     activeRoom: string | null
+    isConnected: boolean
+    currentSocketId: string | null
     nowWatching: NowWatchingState | null
     followHost: boolean
     syncWatching: (payload: {
@@ -10,15 +12,17 @@ export type WatchTogetherContextValue = {
         title: string
         episodeNumber: number | null
         episodeSrc: string
-    }) => void
+    }) => boolean
     jumpToWatching: () => void
 }
 
 const WatchTogetherContext = createContext<WatchTogetherContextValue>({
     activeRoom: null,
+    isConnected: false,
+    currentSocketId: null,
     nowWatching: null,
     followHost: false,
-    syncWatching: () => {},
+    syncWatching: () => false,
     jumpToWatching: () => {},
 })
 

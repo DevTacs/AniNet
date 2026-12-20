@@ -27,6 +27,7 @@ export type NowWatchingState = {
     episodeNumber: number | null
     episodeSrc: string
     updatedBy: string
+    updatedBySocketId?: string
     updatedAt: number
 }
 

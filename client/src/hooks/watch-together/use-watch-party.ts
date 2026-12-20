@@ -56,11 +56,14 @@ export type WatchPartyUser = {
 export function useWatchParty({
     user,
     initialRoomCode,
+    onRemoteWatchingUpdate,
 }: {
     user: WatchPartyUser | null
     initialRoomCode?: string | null
+    onRemoteWatchingUpdate?: (state: NowWatchingState) => void
 }) {
     const [socket, setSocket] = useState<Socket | null>(null)
+    const [isConnected, setIsConnected] = useState(false)
     const [currentSocketId, setCurrentSocketId] = useState<string | null>(null)
     const [activeRoom, setActiveRoom] = useState<string | null>(null)
     const [hostSocketId, setHostSocketId] = useState<string | null>(null)
@@ -85,6 +88,22 @@ export function useWatchParty({
 
     const copyTimerRef = useRef<number | null>(null)
     const socketRef = useRef<Socket | null>(null)
+    const activeRoomRef = useRef<string | null>(null)
+    const userRef = useRef<WatchPartyUser | null>(user)
+    const followHostRef = useRef(followHost)
+    const onRemoteWatchingUpdateRef = useRef(onRemoteWatchingUpdate)
+
+    useEffect(() => {
+        userRef.current = user
+    }, [user])
+
+    useEffect(() => {
+        followHostRef.current = followHost
+    }, [followHost])
+
+    useEffect(() => {
+        onRemoteWatchingUpdateRef.current = onRemoteWatchingUpdate
+    }, [onRemoteWatchingUpdate])
 
     const setCopiedWithTimeout = useCallback((state: CopiedState) => {
         setCopiedState(state)
@@ -108,10 +127,33 @@ export function useWatchParty({
         })
 
         instance.on("connect", () => {
+            setIsConnected(true)
             setCurrentSocketId(instance.id ?? null)
+            // Re-join room automatically after reconnects so sync/chat never drop silently
+            if (activeRoomRef.current && userRef.current) {
+                instance.emit("room:join", {
+                    roomCode: activeRoomRef.current,
+                    user: {
+                        id: userRef.current.id,
+                        username: userRef.current.username,
+                        email: userRef.current.email,
+                        avatar: userRef.current.avatar,
+                    },
+                })
+            }
+        })
+
+        instance.on("disconnect", () => {
+            setIsConnected(false)
+        })
+
+        instance.on("connect_error", () => {
+            setIsConnected(false)
+            setError("Unable to reach Watch Together server. Reconnecting...")
         })
 
         instance.on("room:state", (state: RoomStatePayload) => {
+            activeRoomRef.current = state.roomCode
             setActiveRoom(state.roomCode)
             setHostSocketId(state.hostSocketId)
             setMembers(state.members)
@@ -189,6 +231,12 @@ export function useWatchParty({
 
         instance.on("room:watching-updated", (state: NowWatchingState) => {
             setNowWatching(state)
+            const isFromSelf =
+                Boolean(state.updatedBySocketId) &&
+                state.updatedBySocketId === instance.id
+            if (!isFromSelf && followHostRef.current) {
+                onRemoteWatchingUpdateRef.current?.(state)
+            }
         })
 
         instance.on(
@@ -238,21 +286,24 @@ export function useWatchParty({
                 return false
             }
             setError(null)
+            activeRoomRef.current = normalized
             const instance = ensureSocket()
             setActiveRoom(normalized)
             setSavedRoom(normalized)
             setMinimized(false)
             persistSavedRoom(normalized)
             clearRoomParamFromUrl()
-            instance.emit("room:join", {
-                roomCode: normalized,
-                user: {
-                    id: user.id,
-                    username: user.username,
-                    email: user.email,
-                    avatar: user.avatar,
-                },
-            })
+            if (instance.connected) {
+                instance.emit("room:join", {
+                    roomCode: normalized,
+                    user: {
+                        id: user.id,
+                        username: user.username,
+                        email: user.email,
+                        avatar: user.avatar,
+                    },
+                })
+            }
             return true
         },
         [ensureSocket, user],
@@ -289,6 +340,7 @@ export function useWatchParty({
     }, [])
 
     const leaveRoom = useCallback(() => {
+        activeRoomRef.current = null
         socketRef.current?.emit("room:leave")
         setActiveRoom(null)
         setHostSocketId(null)
@@ -335,11 +387,17 @@ export function useWatchParty({
             title: string
             episodeNumber: number | null
             episodeSrc: string
-        }) => {
-            if (!activeRoom || !socketRef.current) return
-            socketRef.current.emit("room:sync-watching", payload)
+        }): boolean => {
+            const instance = socketRef.current
+            const roomCode = activeRoomRef.current
+            if (!roomCode || !instance || !instance.connected) {
+                setError("Not connected to the watch party yet. Reconnecting...")
+                return false
+            }
+            instance.emit("room:sync-watching", payload)
+            return true
         },
-        [activeRoom],
+        [],
     )
 
     const copyText = useCallback(
@@ -372,6 +430,7 @@ export function useWatchParty({
 
     return {
         socket,
+        isConnected,
         currentSocketId,
         activeRoom,
         hostSocketId,

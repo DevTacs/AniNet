@@ -12,8 +12,8 @@ import {useAnimeEpisodes} from "@/hooks/watch/anime-episodes"
 import {useAnime} from "@/hooks/watch/anime.hook"
 import {useCheckBookmark} from "@/hooks/watch/check-bookmark.hook"
 import {createFileRoute} from "@tanstack/react-router"
-import {Radio} from "lucide-react"
-import {useEffect} from "react"
+import {Check, Radio} from "lucide-react"
+import {useEffect, useRef, useState} from "react"
 
 export const Route = createFileRoute("/anime/watch/$id")({
     component: RouteComponent,
@@ -32,44 +32,77 @@ function RouteComponent() {
         id,
     })
     const {mutateAsync, isPending} = useAddBookmark({id})
-    const {activeRoom, nowWatching, followHost, syncWatching} =
-        useWatchTogetherContext()
+    const {
+        activeRoom,
+        isConnected,
+        currentSocketId,
+        nowWatching,
+        followHost,
+        syncWatching,
+    } = useWatchTogetherContext()
+    const [justSynced, setJustSynced] = useState(false)
+    const syncTimerRef = useRef<number | null>(null)
+    const lastAppliedSyncAtRef = useRef<number>(0)
+
+    useEffect(() => {
+        return () => {
+            if (syncTimerRef.current !== null) {
+                window.clearTimeout(syncTimerRef.current)
+            }
+        }
+    }, [])
+
+    const flashSynced = () => {
+        setJustSynced(true)
+        if (syncTimerRef.current !== null) {
+            window.clearTimeout(syncTimerRef.current)
+        }
+        syncTimerRef.current = window.setTimeout(() => {
+            setJustSynced(false)
+            syncTimerRef.current = null
+        }, 2000)
+    }
 
     const handleSelectEpisode = (src: string) => {
         setSelectedEpisode(src)
         if (activeRoom && data) {
             const matched = episodes?.find((ep) => ep.src === src)
-            syncWatching({
+            const ok = syncWatching({
                 animeId: id,
                 title: data.name,
                 episodeNumber: matched?.ep ?? null,
                 episodeSrc: src,
             })
+            if (ok) flashSynced()
         }
     }
 
     const handleShareCurrentEpisode = () => {
         if (!activeRoom || !data || !selectedEpisode) return
         const matched = episodes?.find((ep) => ep.src === selectedEpisode)
-        syncWatching({
+        const ok = syncWatching({
             animeId: id,
             title: data.name,
             episodeNumber: matched?.ep ?? null,
             episodeSrc: selectedEpisode,
         })
+        if (ok) flashSynced()
     }
 
     useEffect(() => {
-        if (
-            followHost &&
-            nowWatching &&
-            nowWatching.animeId === id &&
-            nowWatching.episodeSrc &&
-            nowWatching.episodeSrc !== selectedEpisode
-        ) {
-            setSelectedEpisode(nowWatching.episodeSrc)
+        if (!followHost || !nowWatching) return
+        if (nowWatching.animeId !== id || !nowWatching.episodeSrc) return
+        if (nowWatching.updatedAt <= lastAppliedSyncAtRef.current) return
+        const isFromSelf =
+            Boolean(nowWatching.updatedBySocketId) &&
+            nowWatching.updatedBySocketId === currentSocketId
+        if (isFromSelf) {
+            lastAppliedSyncAtRef.current = nowWatching.updatedAt
+            return
         }
-    }, [followHost, nowWatching, id, selectedEpisode, setSelectedEpisode])
+        lastAppliedSyncAtRef.current = nowWatching.updatedAt
+        setSelectedEpisode(nowWatching.episodeSrc)
+    }, [followHost, nowWatching, id, currentSocketId, setSelectedEpisode])
 
     const handleOnBookmarkClickAsync = async () => {
         try {
@@ -100,19 +133,49 @@ function RouteComponent() {
             </div>
 
             {activeRoom && selectedEpisode && (
-                <div className="w-full max-w-6xl mt-8 flex items-center justify-between gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-2.5 text-xs">
-                    <span className="inline-flex items-center gap-2 text-emerald-300">
+                <div
+                    className={`w-full max-w-6xl mt-8 flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs ${
+                        isConnected
+                            ? "border-emerald-500/20 bg-emerald-500/10"
+                            : "border-amber-500/25 bg-amber-500/10"
+                    }`}>
+                    <span
+                        className={`inline-flex items-center gap-2 ${
+                            isConnected ? "text-emerald-300" : "text-amber-300"
+                        }`}>
                         <Radio className="size-4 shrink-0" />
-                        Connected to room{" "}
-                        <strong className="font-mono">{activeRoom}</strong> —
-                        picking an episode syncs with your party.
+                        {isConnected ? (
+                            <>
+                                Connected to room{" "}
+                                <strong className="font-mono">
+                                    {activeRoom}
+                                </strong>{" "}
+                                — picking an episode syncs with your party.
+                            </>
+                        ) : (
+                            <>
+                                Reconnecting to room{" "}
+                                <strong className="font-mono">
+                                    {activeRoom}
+                                </strong>
+                                ...
+                            </>
+                        )}
                     </span>
                     <Button
                         type="button"
                         size="xs"
+                        disabled={!isConnected}
                         onClick={handleShareCurrentEpisode}
                         className="bg-emerald-600 hover:bg-emerald-500 text-white shrink-0 cursor-pointer">
-                        Sync now
+                        {justSynced ? (
+                            <>
+                                <Check className="size-3" />
+                                Synced
+                            </>
+                        ) : (
+                            "Sync now"
+                        )}
                     </Button>
                 </div>
             )}
