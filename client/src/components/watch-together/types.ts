@@ -3,15 +3,64 @@ export const ROOM_QUERY_PARAM = "room"
 
 const ROOM_CODE_REGEX = /^[A-Z0-9]{4,16}$/
 
+export const REACTION_EMOJIS = ["❤️", "🔥", "😂", "😮", "👏", "😭"] as const
+export type ReactionEmoji = (typeof REACTION_EMOJIS)[number]
+
 export type CopiedState = "code" | "link" | null
 export type PipCorner = "bottom-right" | "bottom-left"
+export type SidebarTab = "chat" | "people"
+
+export type RoomMember = {
+    socketId: string
+    userId: string
+    username: string
+    email: string
+    avatar?: string
+    micEnabled: boolean
+    cameraEnabled: boolean
+    screenSharing: boolean
+}
+
+export type NowWatchingState = {
+    animeId: string
+    title: string
+    episodeNumber: number | null
+    episodeSrc: string
+    updatedBy: string
+    updatedAt: number
+}
+
+export type ChatMessage = {
+    id: string
+    socketId: string
+    username: string
+    avatar?: string
+    text: string
+    timestamp: number
+    system?: boolean
+}
+
+export type ReactionBurst = {
+    id: string
+    emoji: ReactionEmoji
+    username: string
+    xOffset: number
+}
+
+export type RoomStatePayload = {
+    roomCode: string
+    hostSocketId: string | null
+    members: RoomMember[]
+    nowWatching: NowWatchingState | null
+    messages: ChatMessage[]
+}
 
 export type VideoCallProps = {
     username: string
     email: string
-    initialRoomCode?: string | null
+    userId: string
+    avatar?: string
     onClose: () => void
-    onRoomChange?: (roomCode: string | null) => void
 }
 
 export function normalizeRoomCode(raw: string): string {
@@ -20,10 +69,6 @@ export function normalizeRoomCode(raw: string): string {
 
 export function isValidRoomCode(code: string): boolean {
     return ROOM_CODE_REGEX.test(code)
-}
-
-export function buildRoomName(code: string): string {
-    return `aninet-${normalizeRoomCode(code)}`
 }
 
 export function buildInviteLink(code: string): string {

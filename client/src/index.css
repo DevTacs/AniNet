@@ -5,3 +5,22 @@
     --color-foreground: #e5e7eb;
     --color-accent: #e50914;
 }
+
+@keyframes reaction-float {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.7);
+    }
+    15% {
+        opacity: 1;
+        transform: translate(-50%, -16px) scale(1.1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -160px) scale(1);
+    }
+}
+
+.animate-reaction-float {
+    animation: reaction-float 2.4s ease-out forwards;
+}

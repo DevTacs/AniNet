@@ -1,15 +1,17 @@
 import DesktopLayout from "@/components/header/desktop-layout"
 import MobileLayout from "@/components/header/mobile-layout"
-import VideoCall from "@/components/watch-together/video-call"
+import WatchPartyPanel from "@/components/watch-together/video-call"
 import {
     clearRoomParamFromUrl,
     readRoomParamFromUrl,
 } from "@/components/watch-together/types"
+import {WatchTogetherProvider} from "@/contexts/watch-together-context"
+import {useWatchParty} from "@/hooks/watch-together/use-watch-party"
 import {api} from "@/configs/axios.config"
 import {Outlet, createFileRoute, useNavigate} from "@tanstack/react-router"
 import {useQuery} from "@tanstack/react-query"
 import {Menu, X} from "lucide-react"
-import {useState} from "react"
+import {useCallback, useMemo, useState} from "react"
 
 export const Route = createFileRoute("/anime")({
     component: RootComponent,
@@ -33,23 +35,71 @@ function RootComponent() {
     const navigate = useNavigate()
     const [open, setOpen] = useState(false)
     const [openCall, setOpenCall] = useState(false)
-    const [activeRoomCode, setActiveRoomCode] = useState<string | null>(null)
     const [inviteRoomCode, setInviteRoomCode] = useState<string | null>(() =>
         readRoomParamFromUrl(),
     )
+
+    const watchParty = useWatchParty({
+        user: data,
+        initialRoomCode: inviteRoomCode,
+    })
+
     const isCallOpen = openCall || Boolean(data && inviteRoomCode)
 
     const handleOnLoginClick = () => navigate({to: "/auth/login"})
 
-    const handleCloseCall = () => {
+    const handleClosePanel = useCallback(() => {
         setOpenCall(false)
-        setActiveRoomCode(null)
         setInviteRoomCode(null)
         clearRoomParamFromUrl()
+    }, [])
+
+    const handleToggleHeaderButton = (
+        next: boolean | ((prev: boolean) => boolean),
+    ) => {
+        const value = typeof next === "function" ? next(isCallOpen) : next
+        if (!value) {
+            handleClosePanel()
+        } else {
+            setOpenCall(true)
+        }
     }
 
+    const handleJumpToWatching = useCallback(() => {
+        if (!watchParty.nowWatching) return
+        try {
+            localStorage.setItem(
+                `anime-${watchParty.nowWatching.animeId}-episode`,
+                watchParty.nowWatching.episodeSrc,
+            )
+        } catch {
+            // Ignore storage errors
+        }
+        void navigate({
+            to: "/anime/watch/$id",
+            params: {id: watchParty.nowWatching.animeId},
+        })
+    }, [navigate, watchParty.nowWatching])
+
+    const contextValue = useMemo(
+        () => ({
+            activeRoom: watchParty.activeRoom,
+            nowWatching: watchParty.nowWatching,
+            followHost: watchParty.followHost,
+            syncWatching: watchParty.syncWatching,
+            jumpToWatching: handleJumpToWatching,
+        }),
+        [
+            watchParty.activeRoom,
+            watchParty.nowWatching,
+            watchParty.followHost,
+            watchParty.syncWatching,
+            handleJumpToWatching,
+        ],
+    )
+
     return (
-        <>
+        <WatchTogetherProvider value={contextValue}>
             <header className="bg-background border-b border-white/10 backdrop-blur">
                 <div className="flex items-center justify-between px-4 md:px-20 py-4">
                     <span className="text-2xl font-bold tracking-wide text-foreground">
@@ -59,18 +109,9 @@ function RootComponent() {
                         data={data}
                         handleOnLoginClick={handleOnLoginClick}
                         openCall={isCallOpen}
-                        setOpenCall={(next) => {
-                            const value =
-                                typeof next === "function"
-                                    ? next(isCallOpen)
-                                    : next
-                            if (!value) {
-                                handleCloseCall()
-                            } else {
-                                setOpenCall(true)
-                            }
-                        }}
-                        activeRoomCode={activeRoomCode}
+                        setOpenCall={handleToggleHeaderButton}
+                        activeRoomCode={watchParty.activeRoom}
+                        memberCount={watchParty.members.length}
                     />
 
                     <button
@@ -90,18 +131,9 @@ function RootComponent() {
                         setOpen={setOpen}
                         handleOnLoginClick={handleOnLoginClick}
                         openCall={isCallOpen}
-                        setOpenCall={(next) => {
-                            const value =
-                                typeof next === "function"
-                                    ? next(isCallOpen)
-                                    : next
-                            if (!value) {
-                                handleCloseCall()
-                            } else {
-                                setOpenCall(true)
-                            }
-                        }}
-                        activeRoomCode={activeRoomCode}
+                        setOpenCall={handleToggleHeaderButton}
+                        activeRoomCode={watchParty.activeRoom}
+                        memberCount={watchParty.members.length}
                     />
                 )}
             </header>
@@ -109,15 +141,48 @@ function RootComponent() {
             <main className="bg-background text-foreground min-h-screen relative">
                 <Outlet />
                 {isCallOpen && data && (
-                    <VideoCall
-                        username={data.username}
-                        email={data.email}
-                        initialRoomCode={inviteRoomCode}
-                        onClose={handleCloseCall}
-                        onRoomChange={setActiveRoomCode}
+                    <WatchPartyPanel
+                        socket={watchParty.socket}
+                        currentSocketId={watchParty.currentSocketId}
+                        activeRoom={watchParty.activeRoom}
+                        hostSocketId={watchParty.hostSocketId}
+                        members={watchParty.members}
+                        messages={watchParty.messages}
+                        nowWatching={watchParty.nowWatching}
+                        reactions={watchParty.reactions}
+                        savedRoom={watchParty.savedRoom}
+                        inviteCodeInput={watchParty.inviteCodeInput}
+                        onInviteCodeChange={watchParty.setInviteCodeInput}
+                        minimized={watchParty.minimized}
+                        onToggleMinimize={() =>
+                            watchParty.setMinimized((prev) => !prev)
+                        }
+                        pipCorner={watchParty.pipCorner}
+                        onToggleCorner={watchParty.toggleCorner}
+                        followHost={watchParty.followHost}
+                        onToggleFollowHost={() =>
+                            watchParty.setFollowHost((prev) => !prev)
+                        }
+                        isCreating={watchParty.isCreating}
+                        error={watchParty.error}
+                        copiedState={watchParty.copiedState}
+                        onCreateRoom={() => void watchParty.createRoom()}
+                        onJoinRoom={() => void watchParty.joinRoom()}
+                        onRejoinSavedRoom={watchParty.rejoinSavedRoom}
+                        onClearSavedRoom={watchParty.clearSavedRoom}
+                        onLeaveRoom={watchParty.leaveRoom}
+                        onClosePanel={handleClosePanel}
+                        onSendMessage={watchParty.sendMessage}
+                        onSendReaction={watchParty.sendReaction}
+                        onMediaStateChange={watchParty.emitMediaState}
+                        onCopyCode={() => void watchParty.copyCode()}
+                        onCopyInviteLink={() =>
+                            void watchParty.copyInviteLink()
+                        }
+                        onJumpToWatching={handleJumpToWatching}
                     />
                 )}
             </main>
-        </>
+        </WatchTogetherProvider>
     )
 }

@@ -17,6 +17,7 @@ type MobileLayoutProps = {
     openCall: boolean
     setOpenCall: React.Dispatch<React.SetStateAction<boolean>>
     activeRoomCode: string | null
+    memberCount: number
 }
 
 export default function MobileLayout({
@@ -26,6 +27,7 @@ export default function MobileLayout({
     openCall,
     setOpenCall,
     activeRoomCode,
+    memberCount,
 }: MobileLayoutProps) {
     return (
         <div className="md:hidden flex flex-col gap-2 pt-2 px-4 pb-4 space-y-3 border-t border-white/10">
@@ -42,7 +44,8 @@ export default function MobileLayout({
                         {activeRoomCode ? (
                             <span className="inline-flex items-center gap-2">
                                 <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-                                In room {activeRoomCode}
+                                Room {activeRoomCode}
+                                {memberCount > 0 ? ` (${memberCount})` : ""}
                             </span>
                         ) : (
                             "Watch together"

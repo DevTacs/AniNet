@@ -16,6 +16,7 @@ type DesktopLayoutProps = {
     openCall: boolean
     setOpenCall: React.Dispatch<React.SetStateAction<boolean>>
     activeRoomCode: string | null
+    memberCount: number
 }
 
 export default function DesktopLayout({
@@ -24,6 +25,7 @@ export default function DesktopLayout({
     openCall,
     setOpenCall,
     activeRoomCode,
+    memberCount,
 }: DesktopLayoutProps) {
     return (
         <nav className="hidden md:flex items-center gap-8">
@@ -37,7 +39,8 @@ export default function DesktopLayout({
                         {activeRoomCode ? (
                             <span className="inline-flex items-center gap-2">
                                 <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-                                In room {activeRoomCode}
+                                Room {activeRoomCode}
+                                {memberCount > 0 ? ` (${memberCount})` : ""}
                             </span>
                         ) : (
                             "Watch together"
