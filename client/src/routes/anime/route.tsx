@@ -1,6 +1,10 @@
 import DesktopLayout from "@/components/header/desktop-layout"
 import MobileLayout from "@/components/header/mobile-layout"
 import VideoCall from "@/components/watch-together/video-call"
+import {
+    clearRoomParamFromUrl,
+    readRoomParamFromUrl,
+} from "@/components/watch-together/types"
 import {api} from "@/configs/axios.config"
 import {Outlet, createFileRoute, useNavigate} from "@tanstack/react-router"
 import {useQuery} from "@tanstack/react-query"
@@ -29,8 +33,20 @@ function RootComponent() {
     const navigate = useNavigate()
     const [open, setOpen] = useState(false)
     const [openCall, setOpenCall] = useState(false)
+    const [activeRoomCode, setActiveRoomCode] = useState<string | null>(null)
+    const [inviteRoomCode, setInviteRoomCode] = useState<string | null>(() =>
+        readRoomParamFromUrl(),
+    )
+    const isCallOpen = openCall || Boolean(data && inviteRoomCode)
 
     const handleOnLoginClick = () => navigate({to: "/auth/login"})
+
+    const handleCloseCall = () => {
+        setOpenCall(false)
+        setActiveRoomCode(null)
+        setInviteRoomCode(null)
+        clearRoomParamFromUrl()
+    }
 
     return (
         <>
@@ -42,8 +58,19 @@ function RootComponent() {
                     <DesktopLayout
                         data={data}
                         handleOnLoginClick={handleOnLoginClick}
-                        openCall={openCall}
-                        setOpenCall={setOpenCall}
+                        openCall={isCallOpen}
+                        setOpenCall={(next) => {
+                            const value =
+                                typeof next === "function"
+                                    ? next(isCallOpen)
+                                    : next
+                            if (!value) {
+                                handleCloseCall()
+                            } else {
+                                setOpenCall(true)
+                            }
+                        }}
+                        activeRoomCode={activeRoomCode}
                     />
 
                     <button
@@ -62,16 +89,33 @@ function RootComponent() {
                         data={data}
                         setOpen={setOpen}
                         handleOnLoginClick={handleOnLoginClick}
-                        openCall={openCall}
-                        setOpenCall={setOpenCall}
+                        openCall={isCallOpen}
+                        setOpenCall={(next) => {
+                            const value =
+                                typeof next === "function"
+                                    ? next(isCallOpen)
+                                    : next
+                            if (!value) {
+                                handleCloseCall()
+                            } else {
+                                setOpenCall(true)
+                            }
+                        }}
+                        activeRoomCode={activeRoomCode}
                     />
                 )}
             </header>
 
             <main className="bg-background text-foreground min-h-screen relative">
                 <Outlet />
-                {openCall && data && (
-                    <VideoCall username={data.username} email={data.email} />
+                {isCallOpen && data && (
+                    <VideoCall
+                        username={data.username}
+                        email={data.email}
+                        initialRoomCode={inviteRoomCode}
+                        onClose={handleCloseCall}
+                        onRoomChange={setActiveRoomCode}
+                    />
                 )}
             </main>
         </>

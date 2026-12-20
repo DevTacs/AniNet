@@ -15,6 +15,7 @@ type DesktopLayoutProps = {
     handleOnLoginClick: () => void
     openCall: boolean
     setOpenCall: React.Dispatch<React.SetStateAction<boolean>>
+    activeRoomCode: string | null
 }
 
 export default function DesktopLayout({
@@ -22,6 +23,7 @@ export default function DesktopLayout({
     handleOnLoginClick,
     openCall,
     setOpenCall,
+    activeRoomCode,
 }: DesktopLayoutProps) {
     return (
         <nav className="hidden md:flex items-center gap-8">
@@ -31,8 +33,15 @@ export default function DesktopLayout({
                     <Navigation label="Bookmarks" path="/anime/bookmark" />
                     <Button
                         onClick={() => setOpenCall(!openCall)}
-                        className="text-sm bg-accent text-foreground hover:bg-accent/80 transition">
-                        Watch together
+                        className="text-sm bg-accent text-foreground hover:bg-accent/80 transition cursor-pointer">
+                        {activeRoomCode ? (
+                            <span className="inline-flex items-center gap-2">
+                                <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+                                In room {activeRoomCode}
+                            </span>
+                        ) : (
+                            "Watch together"
+                        )}
                     </Button>
                 </>
             )}

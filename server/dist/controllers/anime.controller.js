@@ -135,8 +135,11 @@ export const getAnimeBookmarksAsync = async (req, res) => {
 };
 export const generateWatchTogetherRoomAsync = async (req, res) => {
     try {
-        const code = generateInviteCode(5);
-        res.json({ code });
+        const code = generateInviteCode(8);
+        res.json({
+            code,
+            roomName: `aninet-${code}`,
+        });
     }
     catch (error) {
         console.log(error);

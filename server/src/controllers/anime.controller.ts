@@ -168,8 +168,11 @@ export const generateWatchTogetherRoomAsync = async (
     res: Response,
 ) => {
     try {
-        const code = generateInviteCode(5)
-        res.json({code})
+        const code = generateInviteCode(8)
+        res.json({
+            code,
+            roomName: `aninet-${code}`,
+        })
     } catch (error) {
         console.log(error)
         res.status(500).json({message: "Internal server error"})
