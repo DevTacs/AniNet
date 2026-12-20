@@ -19,7 +19,7 @@ export const googleCallbackAsync = async (req: Request, res: Response) => {
 
     res.cookie("authToken", token, {
         httpOnly: true, // 👈 cannot be accessed by JS
-        secure: process.env.ENVIRONMENT === "production", // true in production (HTTPS)
+        secure: req.secure || process.env.NODE_ENV === "production",
         sameSite: "none",
         maxAge: 3600000, // 1 hour
     })
