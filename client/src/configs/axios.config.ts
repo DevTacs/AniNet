@@ -1,6 +1,15 @@
 import axios from "axios"
+
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
+const pointsToLocalhost = configuredApiUrl
+    ? /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?:\/|$)/i.test(configuredApiUrl)
+    : false
+
 export const API_URL =
-    import.meta.env.VITE_API_URL || "https://aninet-api.onrender.com"
+    (!configuredApiUrl || (import.meta.env.PROD && pointsToLocalhost)
+        ? "https://aninet-api.onrender.com"
+        : configuredApiUrl
+    ).replace(/\/+$/, "")
 
 export const api = axios.create({
     baseURL: `${API_URL}/api`,
