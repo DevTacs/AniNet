@@ -5,7 +5,7 @@ import {
     getStreamingLinks,
     getTopRated,
     searchAll,
-} from "anipub"
+} from "../services/anipub.js"
 import Bookmark from "../models/bookmarks.model.js"
 import mongoose from "mongoose"
 import {JwtPayload} from "../types/auth.type.js"
