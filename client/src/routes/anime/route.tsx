@@ -3,15 +3,12 @@ import MobileLayout from "@/components/header/mobile-layout"
 import VideoCall from "@/components/watch-together/video-call"
 import {api} from "@/configs/axios.config"
 import {Outlet, createFileRoute, useNavigate} from "@tanstack/react-router"
+import {useQuery} from "@tanstack/react-query"
 import {Menu, X} from "lucide-react"
 import {useState} from "react"
 
 export const Route = createFileRoute("/anime")({
     component: RootComponent,
-    loader: async () => {
-        const response = await api.get("/auth/authenticated")
-        return response.data
-    },
 })
 
 type AuthUser = {
@@ -22,7 +19,13 @@ type AuthUser = {
 }
 
 function RootComponent() {
-    const data: AuthUser = Route.useLoaderData()
+    const {data: authenticatedUser} = useQuery({
+        queryKey: ["auth", "authenticated"],
+        queryFn: async () =>
+            (await api.get<AuthUser | null>("/auth/authenticated")).data,
+        staleTime: 0,
+    })
+    const data = authenticatedUser ?? null
     const navigate = useNavigate()
     const [open, setOpen] = useState(false)
     const [openCall, setOpenCall] = useState(false)
@@ -67,7 +70,7 @@ function RootComponent() {
 
             <main className="bg-background text-foreground min-h-screen relative">
                 <Outlet />
-                {openCall && (
+                {openCall && data && (
                     <VideoCall username={data.username} email={data.email} />
                 )}
             </main>

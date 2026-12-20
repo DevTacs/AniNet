@@ -11,7 +11,7 @@ type AuthUser = {
 }
 
 type DesktopLayoutProps = {
-    data: AuthUser
+    data: AuthUser | null
     handleOnLoginClick: () => void
     openCall: boolean
     setOpenCall: React.Dispatch<React.SetStateAction<boolean>>

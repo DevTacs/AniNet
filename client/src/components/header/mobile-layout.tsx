@@ -11,7 +11,7 @@ type AuthUser = {
 }
 
 type MobileLayoutProps = {
-    data: AuthUser
+    data: AuthUser | null
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
     handleOnLoginClick: () => void
     openCall: boolean
