@@ -4,6 +4,17 @@ import jwt, {JwtPayload} from "jsonwebtoken"
 import User from "../models/users.model.js"
 import bcrypt from "bcrypt"
 
+const authCookieOptions = (req: Request) => ({
+    httpOnly: true,
+    secure:
+        req.secure ||
+        process.env.ENVIRONMENT === "production" ||
+        process.env.NODE_ENV === "production",
+    sameSite: "none" as const,
+    path: "/",
+    maxAge: 3600000,
+})
+
 export const googleCallbackAsync = async (req: Request, res: Response) => {
     const user = req.user as AuthUser
 
@@ -17,22 +28,30 @@ export const googleCallbackAsync = async (req: Request, res: Response) => {
         expiresIn: "1d",
     })
 
-    res.cookie("authToken", token, {
-        httpOnly: true, // 👈 cannot be accessed by JS
-        secure: req.secure || process.env.NODE_ENV === "production",
-        sameSite: "none",
-        maxAge: 3600000, // 1 hour
-    })
+    res.cookie("authToken", token, authCookieOptions(req))
     res.redirect(`${process.env.CLIENT_URL}/anime/browse`)
 }
 
 export const getUserFromCookieAsync = async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store")
     const token = req.cookies.authToken
     if (!token) {
         return res.json(null)
     }
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!)
-    res.json(decoded)
+    try {
+        return res.json(jwt.verify(token, process.env.JWT_SECRET!))
+    } catch {
+        res.clearCookie("authToken", {
+            httpOnly: true,
+            secure:
+                req.secure ||
+                process.env.ENVIRONMENT === "production" ||
+                process.env.NODE_ENV === "production",
+            sameSite: "none",
+            path: "/",
+        })
+        return res.json(null)
+    }
 }
 
 export const getMeAsync = async (req: Request, res: Response) => {
@@ -58,12 +77,7 @@ export const loginUserAsync = async (req: Request, res: Response) => {
         }
         const token = jwt.sign(payload, process.env.JWT_SECRET!)
 
-        res.cookie("authToken", token, {
-            httpOnly: true, // 👈 cannot be accessed by JS
-            secure: process.env.ENVIRONMENT === "production", // true in production (HTTPS)
-            sameSite: "none",
-            maxAge: 3600000, // 1 hour
-        })
+        res.cookie("authToken", token, authCookieOptions(req))
 
         res.json({message: "Login successful"})
     } catch (error) {
@@ -108,12 +122,7 @@ export const registerUserAsync = async (req: Request, res: Response) => {
             expiresIn: "1d",
         })
 
-        res.cookie("authToken", token, {
-            httpOnly: true, // 👈 cannot be accessed by JS
-            secure: process.env.ENVIRONMENT === "production", // true in production (HTTPS)
-            sameSite: "none",
-            maxAge: 3600000, // 1 hour
-        })
+        res.cookie("authToken", token, authCookieOptions(req))
 
         res.json({user, message: "User created successfully"})
     } catch (error) {
@@ -124,12 +133,8 @@ export const registerUserAsync = async (req: Request, res: Response) => {
 
 export const logoutUserAsync = async (req: Request, res: Response) => {
     try {
-        res.clearCookie("authToken", {
-            httpOnly: true, // 👈 cannot be accessed by JS
-            secure: process.env.ENVIRONMENT === "production", // true in production (HTTPS)
-            sameSite: "none",
-            maxAge: 3600000, // 1 hour
-        })
+        const {maxAge: _maxAge, ...clearOptions} = authCookieOptions(req)
+        res.clearCookie("authToken", clearOptions)
 
         res.json({message: "Logged out"})
     } catch (error) {
