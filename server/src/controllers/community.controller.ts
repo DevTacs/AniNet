@@ -38,6 +38,7 @@ export const createCommunityPostAsync = async (req: Request, res: Response) => {
         animeTitle,
         authorId: user.id,
         authorName: user.username,
+        authorAvatar: user.avatar ?? "",
         title,
         body,
     })
@@ -55,7 +56,12 @@ export const addCommunityReplyAsync = async (req: Request, res: Response) => {
     }
     const post = await CommunityPost.findById(req.params.id)
     if (!post) return res.status(404).json({message: "Discussion not found."})
-    post.replies.push({authorId: user.id, authorName: user.username, body})
+    post.replies.push({
+        authorId: user.id,
+        authorName: user.username,
+        authorAvatar: user.avatar ?? "",
+        body,
+    })
     await post.save()
     res.json(post)
 }

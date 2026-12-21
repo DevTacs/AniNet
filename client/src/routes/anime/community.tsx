@@ -9,6 +9,7 @@ import {
 import {api} from "@/configs/axios.config"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
+import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
 import {createFileRoute, Link} from "@tanstack/react-router"
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 import {MessageCircle, Send, X} from "lucide-react"
@@ -139,7 +140,14 @@ function CommunityPage() {
                     <article key={post._id} className="space-y-3 rounded-xl border border-white/10 p-4">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                             <Link to="/anime/watch/$id" params={{id: String(post.animeId)}} className="font-medium text-accent hover:underline">{post.animeTitle}</Link>
-                            <span>·</span><span>Started by {post.authorName}</span>
+                            <span>·</span>
+                            <span className="inline-flex items-center gap-1.5">
+                                <Avatar size="sm">
+                                    <AvatarImage src={post.authorAvatar || undefined} alt={post.authorName} />
+                                    <AvatarFallback>{post.authorName.slice(0, 1).toUpperCase()}</AvatarFallback>
+                                </Avatar>
+                                <span>{post.authorName}</span>
+                            </span>
                         </div>
                         <h3 className="text-base font-semibold">{post.title}</h3>
                         <p className="whitespace-pre-wrap text-sm text-foreground/80">{post.body}</p>
@@ -162,7 +170,13 @@ function CommunityPage() {
                         </div>
                         <div className="space-y-2 border-l border-white/10 pl-3">
                             {post.replies.map((item, index) => (
-                                <p key={`${post._id}-${index}`} className="text-sm text-foreground/75"><strong className="text-foreground">{item.authorName}:</strong> {item.body}</p>
+                                        <div key={`${post._id}-${index}`} className="flex items-start gap-2 text-sm text-foreground/75">
+                                            <Avatar size="sm">
+                                                <AvatarImage src={item.authorAvatar || undefined} alt={item.authorName} />
+                                                <AvatarFallback>{item.authorName.slice(0, 1).toUpperCase()}</AvatarFallback>
+                                            </Avatar>
+                                            <p><strong className="text-foreground">{item.authorName}:</strong> {item.body}</p>
+                                        </div>
                             ))}
                         </div>
                         {auth.data && (

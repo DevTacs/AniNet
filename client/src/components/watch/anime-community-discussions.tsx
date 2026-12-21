@@ -7,6 +7,7 @@ import {
 import {api} from "@/configs/axios.config"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
+import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar"
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 import {Link} from "@tanstack/react-router"
 import {MessageCircle, Send} from "lucide-react"
@@ -82,12 +83,20 @@ export default function AnimeCommunityDiscussions({
                 <div className="space-y-3">
                     {discussions.map((post) => (
                         <article key={post._id} className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                            <h3 className="font-semibold">{post.title}</h3>
+                            <div className="flex items-center gap-2">
+                                <Avatar>
+                                    <AvatarImage src={post.authorAvatar || undefined} alt={post.authorName} />
+                                    <AvatarFallback>{post.authorName.slice(0, 1).toUpperCase()}</AvatarFallback>
+                                </Avatar>
+                                <div className="min-w-0">
+                                    <p className="text-xs text-muted-foreground">{post.authorName}</p>
+                                    <h3 className="font-semibold">{post.title}</h3>
+                                </div>
+                            </div>
                             <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-sm text-foreground/70">
                                 {post.body}
                             </p>
                             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                                <span>Started by {post.authorName}</span>
                                 <span>{post.replies.length} {post.replies.length === 1 ? "reply" : "replies"}</span>
                                 <span>
                                     {post.reactions.reduce((total, reaction) => total + reaction.count, 0)} reactions
@@ -113,9 +122,13 @@ export default function AnimeCommunityDiscussions({
                             {post.replies.length > 0 && (
                                 <div className="mt-3 space-y-2 border-l border-white/10 pl-3">
                                     {post.replies.map((item, index) => (
-                                        <p key={`${post._id}-${index}`} className="text-sm text-foreground/75">
-                                            <strong className="text-foreground">{item.authorName}:</strong> {item.body}
-                                        </p>
+                                        <div key={`${post._id}-${index}`} className="flex items-start gap-2 text-sm text-foreground/75">
+                                            <Avatar size="sm">
+                                                <AvatarImage src={item.authorAvatar || undefined} alt={item.authorName} />
+                                                <AvatarFallback>{item.authorName.slice(0, 1).toUpperCase()}</AvatarFallback>
+                                            </Avatar>
+                                            <p><strong className="text-foreground">{item.authorName}:</strong> {item.body}</p>
+                                        </div>
                                     ))}
                                 </div>
                             )}

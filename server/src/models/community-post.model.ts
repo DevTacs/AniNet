@@ -4,6 +4,7 @@ const replySchema = new mongoose.Schema(
     {
         authorId: {type: mongoose.Schema.Types.ObjectId, ref: "User", required: true},
         authorName: {type: String, required: true},
+        authorAvatar: {type: String, default: ""},
         body: {type: String, required: true, maxlength: 2000},
     },
     {timestamps: true},
@@ -23,6 +24,7 @@ const communityPostSchema = new mongoose.Schema(
         animeTitle: {type: String, required: true, maxlength: 160},
         authorId: {type: mongoose.Schema.Types.ObjectId, ref: "User", required: true},
         authorName: {type: String, required: true},
+        authorAvatar: {type: String, default: ""},
         title: {type: String, required: true, maxlength: 120},
         body: {type: String, required: true, maxlength: 5000},
         replies: {type: [replySchema], default: []},

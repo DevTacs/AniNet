@@ -134,13 +134,14 @@ export const updateSharedListAsync = async (
 export const getSharedListAsync = async (shareId: string): Promise<SharedList> =>
     (await api.get(`/anime/lists/shared/${shareId}`)).data
 
-export type CommunityReply = {authorName: string; body: string; createdAt: string}
+export type CommunityReply = {authorName: string; authorAvatar?: string; body: string; createdAt: string}
 export type CommunityReaction = {emoji: string; count: number; reactedByMe: boolean}
 export type CommunityPost = {
     _id: string
     animeId: number
     animeTitle: string
     authorName: string
+    authorAvatar?: string
     title: string
     body: string
     replies: CommunityReply[]
