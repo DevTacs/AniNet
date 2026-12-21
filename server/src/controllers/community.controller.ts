@@ -82,6 +82,7 @@ export const toggleCommunityReactionAsync = async (req: Request, res: Response) 
             reaction.userIds.push(new mongoose.Types.ObjectId(user.id))
         }
     }
+    post.markModified("reactions")
     await post.save()
     res.json({
         reactions: post.reactions.map(({emoji, userIds = []}) => ({
