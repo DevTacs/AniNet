@@ -1,5 +1,6 @@
 import {
     addCommunityReplyAsync,
+    addCommunitySubReplyAsync,
     getCommunityPostsAsync,
     toggleCommunityReactionAsync,
     type CommunityPost,
@@ -22,6 +23,7 @@ export default function AnimeCommunityDiscussions({
 }) {
     const queryClient = useQueryClient()
     const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({})
+    const [subReplyDrafts, setSubReplyDrafts] = useState<Record<string, string>>({})
     const queryKey = ["community-posts", animeId]
     const auth = useQuery({
         queryKey: ["auth", "authenticated"],
@@ -49,6 +51,14 @@ export default function AnimeCommunityDiscussions({
                     post._id === postId ? {...post, reactions: result.reactions} : post,
                 ),
             )
+            await queryClient.invalidateQueries({queryKey})
+        },
+    })
+    const subReply = useMutation({
+        mutationFn: ({postId, replyId, body}: {postId: string; replyId: string; body: string}) =>
+            addCommunitySubReplyAsync(postId, replyId, body),
+        onSuccess: async (_, {replyId}) => {
+            setSubReplyDrafts((current) => ({...current, [replyId]: ""}))
             await queryClient.invalidateQueries({queryKey})
         },
     })
@@ -121,13 +131,34 @@ export default function AnimeCommunityDiscussions({
                             </div>
                             {post.replies.length > 0 && (
                                 <div className="mt-3 space-y-2 border-l border-white/10 pl-3">
-                                    {post.replies.map((item, index) => (
-                                        <div key={`${post._id}-${index}`} className="flex items-start gap-2 text-sm text-foreground/75">
-                                            <Avatar size="sm">
-                                                <AvatarImage src={item.authorAvatar || undefined} alt={item.authorName} referrerPolicy="no-referrer" />
-                                                <AvatarFallback>{item.authorName.slice(0, 1).toUpperCase()}</AvatarFallback>
-                                            </Avatar>
-                                            <p><strong className="text-foreground">{item.authorName}:</strong> {item.body}</p>
+                                    {post.replies.map((item) => (
+                                        <div key={item._id} className="space-y-2 text-sm text-foreground/75">
+                                            <div className="flex items-start gap-2">
+                                                <Avatar size="sm">
+                                                    <AvatarImage src={item.authorAvatar || undefined} alt={item.authorName} referrerPolicy="no-referrer" />
+                                                    <AvatarFallback>{item.authorName.slice(0, 1).toUpperCase()}</AvatarFallback>
+                                                </Avatar>
+                                                <p><strong className="text-foreground">{item.authorName}:</strong> {item.body}</p>
+                                            </div>
+                                            {item.subReplies?.map((child) => (
+                                                <div key={child._id} className="ml-8 flex items-start gap-2 border-l border-white/10 pl-3">
+                                                    <Avatar size="sm">
+                                                        <AvatarImage src={child.authorAvatar || undefined} alt={child.authorName} referrerPolicy="no-referrer" />
+                                                        <AvatarFallback>{child.authorName.slice(0, 1).toUpperCase()}</AvatarFallback>
+                                                    </Avatar>
+                                                    <p><strong className="text-foreground">{child.authorName}:</strong> {child.body}</p>
+                                                </div>
+                                            ))}
+                                            {auth.data && (
+                                                <form className="ml-8 flex gap-2" onSubmit={(event) => {
+                                                    event.preventDefault()
+                                                    const body = subReplyDrafts[item._id]?.trim()
+                                                    if (body) subReply.mutate({postId: post._id, replyId: item._id, body})
+                                                }}>
+                                                    <Input value={subReplyDrafts[item._id] ?? ""} onChange={(event) => setSubReplyDrafts((current) => ({...current, [item._id]: event.target.value}))} maxLength={2000} placeholder="Reply to this reply" />
+                                                    <Button type="submit" size="icon" aria-label="Reply to reply" disabled={!subReplyDrafts[item._id]?.trim() || subReply.isLoading}><MessageCircle /></Button>
+                                                </form>
+                                            )}
                                         </div>
                                     ))}
                                 </div>

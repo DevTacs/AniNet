@@ -2,7 +2,7 @@ import express from "express";
 import { checkBookmarkAsync, generateWatchTogetherRoomAsync, getAnimeBookmarksAsync, getAnimeByCategoryAsync, getAnimeByIdAsync, getEpisodesByIdAsync, getTopRatedAnimeAsync, toggleAnimeBookmarkAsync, } from "../controllers/anime.controller.js";
 import { isAuthenticated } from "../middlewares/auth.middleware.js";
 import { createSharedListAsync, getMySharedListsAsync, getSharedListAsync, updateSharedListAsync, } from "../controllers/shared-list.controller.js";
-import { addCommunityReplyAsync, createCommunityPostAsync, getCommunityPostsAsync, toggleCommunityReactionAsync, } from "../controllers/community.controller.js";
+import { addCommunityReplyAsync, addCommunitySubReplyAsync, createCommunityPostAsync, getCommunityPostsAsync, toggleCommunityReactionAsync, } from "../controllers/community.controller.js";
 import { optionallyAuthenticated } from "../middlewares/auth.middleware.js";
 const router = express.Router();
 router.get("/watch-together/room", isAuthenticated, generateWatchTogetherRoomAsync);
@@ -15,6 +15,7 @@ router.put("/lists/:id", isAuthenticated, updateSharedListAsync);
 router.get("/community", optionallyAuthenticated, getCommunityPostsAsync);
 router.post("/community", isAuthenticated, createCommunityPostAsync);
 router.post("/community/:id/replies", isAuthenticated, addCommunityReplyAsync);
+router.post("/community/:id/replies/:replyId/sub-replies", isAuthenticated, addCommunitySubReplyAsync);
 router.post("/community/:id/reactions", isAuthenticated, toggleCommunityReactionAsync);
 router
     .route("/bookmark")

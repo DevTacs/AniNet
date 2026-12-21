@@ -1,9 +1,16 @@
 import mongoose from "mongoose";
+const subReplySchema = new mongoose.Schema({
+    authorId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    authorName: { type: String, required: true },
+    authorAvatar: { type: String, default: "" },
+    body: { type: String, required: true, maxlength: 2000 },
+}, { timestamps: true });
 const replySchema = new mongoose.Schema({
     authorId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     authorName: { type: String, required: true },
     authorAvatar: { type: String, default: "" },
     body: { type: String, required: true, maxlength: 2000 },
+    subReplies: { type: [subReplySchema], default: [] },
 }, { timestamps: true });
 const reactionSchema = new mongoose.Schema({
     emoji: { type: String, required: true, enum: ["👍", "❤️", "😂", "🔥", "👏"] },

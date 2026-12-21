@@ -12,8 +12,11 @@ export const getCommunityPostsAsync = async (req, res) => {
     const authorIds = new Set();
     for (const post of posts) {
         authorIds.add(String(post.authorId));
-        for (const reply of post.replies ?? [])
+        for (const reply of post.replies ?? []) {
             authorIds.add(String(reply.authorId));
+            for (const subReply of reply.subReplies ?? [])
+                authorIds.add(String(subReply.authorId));
+        }
     }
     const users = await User.find({ _id: { $in: [...authorIds] } }).select("avatar").lean();
     const avatarByUserId = new Map(users.map((user) => [String(user._id), user.avatar ?? ""]));
@@ -23,6 +26,10 @@ export const getCommunityPostsAsync = async (req, res) => {
         replies: (post.replies ?? []).map((reply) => ({
             ...reply,
             authorAvatar: avatarByUserId.get(String(reply.authorId)) ?? reply.authorAvatar ?? "",
+            subReplies: (reply.subReplies ?? []).map((subReply) => ({
+                ...subReply,
+                authorAvatar: avatarByUserId.get(String(subReply.authorId)) ?? subReply.authorAvatar ?? "",
+            })),
         })),
         reactions: reactions.map(({ emoji, userIds = [] }) => ({
             emoji,
@@ -74,6 +81,32 @@ export const addCommunityReplyAsync = async (req, res) => {
     });
     await post.save();
     res.json(post);
+};
+export const addCommunitySubReplyAsync = async (req, res) => {
+    const user = req.user;
+    const postId = typeof req.params.id === "string" ? req.params.id : "";
+    const replyId = typeof req.params.replyId === "string" ? req.params.replyId : "";
+    if (!mongoose.isValidObjectId(postId) || !mongoose.isValidObjectId(replyId)) {
+        return res.status(404).json({ message: "Reply not found." });
+    }
+    const body = typeof req.body?.body === "string" ? req.body.body.trim() : "";
+    if (!body || body.length > 2000) {
+        return res.status(400).json({ message: "Reply must be 1 to 2000 characters." });
+    }
+    const post = await CommunityPost.findById(postId);
+    if (!post)
+        return res.status(404).json({ message: "Discussion not found." });
+    const parentReply = post.replies.id(replyId);
+    if (!parentReply)
+        return res.status(404).json({ message: "Reply not found." });
+    parentReply.subReplies.push({
+        authorId: user.id,
+        authorName: user.username,
+        authorAvatar: user.avatar ?? "",
+        body,
+    });
+    await post.save();
+    res.json({ message: "Reply added." });
 };
 export const toggleCommunityReactionAsync = async (req, res) => {
     const user = req.user;

@@ -18,6 +18,7 @@ import {
 } from "../controllers/shared-list.controller.js"
 import {
     addCommunityReplyAsync,
+    addCommunitySubReplyAsync,
     createCommunityPostAsync,
     getCommunityPostsAsync,
     toggleCommunityReactionAsync,
@@ -40,6 +41,7 @@ router.put("/lists/:id", isAuthenticated, updateSharedListAsync)
 router.get("/community", optionallyAuthenticated, getCommunityPostsAsync)
 router.post("/community", isAuthenticated, createCommunityPostAsync)
 router.post("/community/:id/replies", isAuthenticated, addCommunityReplyAsync)
+router.post("/community/:id/replies/:replyId/sub-replies", isAuthenticated, addCommunitySubReplyAsync)
 router.post("/community/:id/reactions", isAuthenticated, toggleCommunityReactionAsync)
 router
     .route("/bookmark")
