@@ -9,8 +9,16 @@ export const getCommunityPostsAsync = async (req: Request, res: Response) => {
         return res.status(400).json({message: "Invalid anime ID."})
     }
     const filter = animeId === null ? {} : {animeId}
+    const userId = (req.user as JwtPayload | undefined)?.id
     const posts = await CommunityPost.find(filter).sort({updatedAt: -1}).limit(100).lean()
-    res.json(posts)
+    res.json(posts.map(({reactions = [], ...post}) => ({
+        ...post,
+        reactions: reactions.map(({emoji, userIds = []}) => ({
+            emoji,
+            count: userIds.length,
+            reactedByMe: Boolean(userId && userIds.some((id) => String(id) === userId)),
+        })),
+    })))
 }
 
 export const createCommunityPostAsync = async (req: Request, res: Response) => {
@@ -50,4 +58,30 @@ export const addCommunityReplyAsync = async (req: Request, res: Response) => {
     post.replies.push({authorId: user.id, authorName: user.username, body})
     await post.save()
     res.json(post)
+}
+
+export const toggleCommunityReactionAsync = async (req: Request, res: Response) => {
+    const user = req.user as JwtPayload
+    const allowed = ["👍", "❤️", "😂", "🔥", "👏"]
+    const emoji = req.body?.emoji
+    if (!allowed.includes(emoji)) return res.status(400).json({message: "Invalid reaction."})
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(404).json({message: "Discussion not found."})
+    }
+    const post = await CommunityPost.findById(req.params.id)
+    if (!post) return res.status(404).json({message: "Discussion not found."})
+    let reaction = post.reactions.find((item) => item.emoji === emoji)
+    if (!reaction) {
+        post.reactions.push({emoji, userIds: [user.id]})
+    } else {
+        const hasReacted = reaction.userIds.some((id) => String(id) === user.id)
+        if (hasReacted) {
+            reaction.userIds.pull(new mongoose.Types.ObjectId(user.id))
+            if (!reaction.userIds.length) post.reactions.pull(reaction)
+        } else {
+            reaction.userIds.push(new mongoose.Types.ObjectId(user.id))
+        }
+    }
+    await post.save()
+    res.json({message: "Reaction updated."})
 }

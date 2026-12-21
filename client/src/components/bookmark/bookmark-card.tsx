@@ -44,16 +44,20 @@ export default function BookmarkCard({anime}: {anime: AnimeDetails}) {
             </div>
 
             {/* Title */}
-            <h3 className="text-sm mt-2 line-clamp-2 text-foreground/90 group-hover:text-foreground transition">
-                {anime.name}
-            </h3>
-            <Link
-                to="/anime/community"
-                search={{animeId: anime.animeId, animeTitle: anime.name}}
-                onClick={(event) => event.stopPropagation()}
-                className="mt-1 inline-flex items-center gap-1 text-xs text-accent hover:underline">
-                <MessageCircle className="size-3" /> Discuss
-            </Link>
+            <div className="mt-2 flex min-h-8 items-start justify-between gap-2">
+                <h3 className="min-w-0 flex-1 line-clamp-2 text-sm text-foreground/90 transition group-hover:text-foreground">
+                    {anime.name}
+                </h3>
+                <Link
+                    to="/anime/community"
+                    search={{animeId: anime.animeId, animeTitle: anime.name}}
+                    onClick={(event) => event.stopPropagation()}
+                    aria-label={`Discuss ${anime.name}`}
+                    title={`Discuss ${anime.name}`}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 px-2 py-1 text-[10px] text-foreground/70 transition hover:border-accent/50 hover:bg-accent/10 hover:text-accent">
+                    <MessageCircle className="size-3" /> Discuss
+                </Link>
+            </div>
         </div>
     )
 }

@@ -135,6 +135,7 @@ export const getSharedListAsync = async (shareId: string): Promise<SharedList> =
     (await api.get(`/anime/lists/shared/${shareId}`)).data
 
 export type CommunityReply = {authorName: string; body: string; createdAt: string}
+export type CommunityReaction = {emoji: string; count: number; reactedByMe: boolean}
 export type CommunityPost = {
     _id: string
     animeId: number
@@ -143,6 +144,7 @@ export type CommunityPost = {
     title: string
     body: string
     replies: CommunityReply[]
+    reactions: CommunityReaction[]
     createdAt: string
 }
 
@@ -158,6 +160,9 @@ export const createCommunityPostAsync = async (payload: {
 
 export const addCommunityReplyAsync = async (postId: string, body: string) =>
     (await api.post(`/anime/community/${postId}/replies`, {body})).data
+
+export const toggleCommunityReactionAsync = async (postId: string, emoji: string) =>
+    (await api.post(`/anime/community/${postId}/reactions`, {emoji})).data
 
 export const getInviteCodeAsync = async (): Promise<string> => {
     try {

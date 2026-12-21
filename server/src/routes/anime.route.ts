@@ -20,7 +20,9 @@ import {
     addCommunityReplyAsync,
     createCommunityPostAsync,
     getCommunityPostsAsync,
+    toggleCommunityReactionAsync,
 } from "../controllers/community.controller.js"
+import {optionallyAuthenticated} from "../middlewares/auth.middleware.js"
 
 const router = express.Router()
 
@@ -35,9 +37,10 @@ router.get("/lists/shared/:shareId", getSharedListAsync)
 router.get("/lists", isAuthenticated, getMySharedListsAsync)
 router.post("/lists", isAuthenticated, createSharedListAsync)
 router.put("/lists/:id", isAuthenticated, updateSharedListAsync)
-router.get("/community", getCommunityPostsAsync)
+router.get("/community", optionallyAuthenticated, getCommunityPostsAsync)
 router.post("/community", isAuthenticated, createCommunityPostAsync)
 router.post("/community/:id/replies", isAuthenticated, addCommunityReplyAsync)
+router.post("/community/:id/reactions", isAuthenticated, toggleCommunityReactionAsync)
 router
     .route("/bookmark")
     .get(isAuthenticated, checkBookmarkAsync)

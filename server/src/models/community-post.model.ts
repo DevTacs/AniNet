@@ -9,6 +9,14 @@ const replySchema = new mongoose.Schema(
     {timestamps: true},
 )
 
+const reactionSchema = new mongoose.Schema(
+    {
+        emoji: {type: String, required: true, enum: ["👍", "❤️", "😂", "🔥", "👏"]},
+        userIds: {type: [mongoose.Schema.Types.ObjectId], default: []},
+    },
+    {_id: false},
+)
+
 const communityPostSchema = new mongoose.Schema(
     {
         animeId: {type: Number, required: true, index: true},
@@ -18,6 +26,7 @@ const communityPostSchema = new mongoose.Schema(
         title: {type: String, required: true, maxlength: 120},
         body: {type: String, required: true, maxlength: 5000},
         replies: {type: [replySchema], default: []},
+        reactions: {type: [reactionSchema], default: []},
     },
     {timestamps: true},
 )

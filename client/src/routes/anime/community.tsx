@@ -3,6 +3,7 @@ import {
     createCommunityPostAsync,
     getFeaturedAnimeAsync,
     getCommunityPostsAsync,
+    toggleCommunityReactionAsync,
     type CommunityPost,
 } from "@/services/anime.service"
 import {api} from "@/configs/axios.config"
@@ -70,6 +71,13 @@ function CommunityPage() {
             await queryClient.invalidateQueries({queryKey: ["community-posts"]})
         },
     })
+    const reaction = useMutation({
+        mutationFn: ({postId, emoji}: {postId: string; emoji: string}) =>
+            toggleCommunityReactionAsync(postId, emoji),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({queryKey: ["community-posts"]})
+        },
+    })
     const visibleResults = results.data?.slice(0, 5) ?? []
 
     return (
@@ -130,6 +138,23 @@ function CommunityPage() {
                         </div>
                         <h3 className="text-base font-semibold">{post.title}</h3>
                         <p className="whitespace-pre-wrap text-sm text-foreground/80">{post.body}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                            {["👍", "❤️", "😂", "🔥", "👏"].map((emoji) => {
+                                const current = post.reactions?.find((item) => item.emoji === emoji)
+                                return (
+                                    <button
+                                        key={emoji}
+                                        type="button"
+                                        disabled={!auth.data || reaction.isLoading}
+                                        title={auth.data ? `${emoji} reaction` : "Sign in to react"}
+                                        aria-pressed={Boolean(current?.reactedByMe)}
+                                        onClick={() => reaction.mutate({postId: post._id, emoji})}
+                                        className={`rounded-full border px-2.5 py-1 text-xs transition disabled:cursor-not-allowed disabled:opacity-50 ${current?.reactedByMe ? "border-accent/50 bg-accent/15" : "border-white/10 hover:bg-white/10"}`}>
+                                        {emoji} {current?.count ?? 0}
+                                    </button>
+                                )
+                            })}
+                        </div>
                         <div className="space-y-2 border-l border-white/10 pl-3">
                             {post.replies.map((item, index) => (
                                 <p key={`${post._id}-${index}`} className="text-sm text-foreground/75"><strong className="text-foreground">{item.authorName}:</strong> {item.body}</p>

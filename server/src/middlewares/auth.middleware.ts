@@ -20,3 +20,15 @@ export const isAuthenticated = (
         return res.status(401).json({message: "Invalid token"})
     }
 }
+
+export const optionallyAuthenticated = (req: Request, _res: Response, next: NextFunction) => {
+    const token = req.cookies.authToken
+    if (token) {
+        try {
+            req.user = jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload
+        } catch {
+            // Public community reads still work with an expired session.
+        }
+    }
+    next()
+}
