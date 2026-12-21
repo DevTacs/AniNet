@@ -21,6 +21,11 @@ const bookmarkSchema = new mongoose.Schema({
         type: [String],
         required: true,
     },
+    status: {
+        type: String,
+        enum: ["plan-to-watch", "watching", "completed"],
+        default: "plan-to-watch",
+    },
 });
 const Bookmark = mongoose.model("Bookmark", bookmarkSchema);
 export default Bookmark;

@@ -1,0 +1,94 @@
+import mongoose from "mongoose";
+import CommunityPost from "../models/community-post.model.js";
+export const getCommunityPostsAsync = async (req, res) => {
+    const animeId = req.query.animeId ? Number(req.query.animeId) : null;
+    if (req.query.animeId && (!Number.isInteger(animeId) || (animeId ?? 0) <= 0)) {
+        return res.status(400).json({ message: "Invalid anime ID." });
+    }
+    const filter = animeId === null ? {} : { animeId };
+    const userId = req.user?.id;
+    const posts = await CommunityPost.find(filter).sort({ updatedAt: -1 }).limit(100).lean();
+    res.json(posts.map(({ reactions = [], ...post }) => ({
+        ...post,
+        reactions: reactions.map(({ emoji, userIds = [] }) => ({
+            emoji,
+            count: userIds.length,
+            reactedByMe: Boolean(userId && userIds.some((id) => String(id) === userId)),
+        })),
+    })));
+};
+export const createCommunityPostAsync = async (req, res) => {
+    const user = req.user;
+    const animeId = Number(req.body?.animeId);
+    const animeTitle = typeof req.body?.animeTitle === "string" ? req.body.animeTitle.trim() : "";
+    const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
+    const body = typeof req.body?.body === "string" ? req.body.body.trim() : "";
+    if (!Number.isInteger(animeId) || animeId <= 0 || !animeTitle || animeTitle.length > 160) {
+        return res.status(400).json({ message: "Choose a valid anime." });
+    }
+    if (!title || title.length > 120 || !body || body.length > 5000) {
+        return res.status(400).json({ message: "Topic and message are required and must fit the length limits." });
+    }
+    const post = await CommunityPost.create({
+        animeId,
+        animeTitle,
+        authorId: user.id,
+        authorName: user.username,
+        title,
+        body,
+    });
+    res.status(201).json(post);
+};
+export const addCommunityReplyAsync = async (req, res) => {
+    const user = req.user;
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(404).json({ message: "Discussion not found." });
+    }
+    const body = typeof req.body?.body === "string" ? req.body.body.trim() : "";
+    if (!body || body.length > 2000) {
+        return res.status(400).json({ message: "Reply must be 1 to 2000 characters." });
+    }
+    const post = await CommunityPost.findById(req.params.id);
+    if (!post)
+        return res.status(404).json({ message: "Discussion not found." });
+    post.replies.push({ authorId: user.id, authorName: user.username, body });
+    await post.save();
+    res.json(post);
+};
+export const toggleCommunityReactionAsync = async (req, res) => {
+    const user = req.user;
+    const allowed = ["👍", "❤️", "😂", "🔥", "👏"];
+    const emoji = req.body?.emoji;
+    if (!allowed.includes(emoji))
+        return res.status(400).json({ message: "Invalid reaction." });
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(404).json({ message: "Discussion not found." });
+    }
+    const post = await CommunityPost.findById(req.params.id);
+    if (!post)
+        return res.status(404).json({ message: "Discussion not found." });
+    let reaction = post.reactions.find((item) => item.emoji === emoji);
+    if (!reaction) {
+        post.reactions.push({ emoji, userIds: [user.id] });
+    }
+    else {
+        const hasReacted = reaction.userIds.some((id) => String(id) === user.id);
+        if (hasReacted) {
+            reaction.userIds = reaction.userIds.filter((id) => String(id) !== user.id);
+            if (!reaction.userIds.length)
+                post.reactions.pull(reaction);
+        }
+        else {
+            reaction.userIds.push(new mongoose.Types.ObjectId(user.id));
+        }
+    }
+    post.markModified("reactions");
+    await post.save();
+    res.json({
+        reactions: post.reactions.map(({ emoji, userIds = [] }) => ({
+            emoji,
+            count: userIds.length,
+            reactedByMe: userIds.some((id) => String(id) === user.id),
+        })),
+    });
+};

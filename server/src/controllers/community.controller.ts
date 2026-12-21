@@ -76,7 +76,7 @@ export const toggleCommunityReactionAsync = async (req: Request, res: Response) 
     } else {
         const hasReacted = reaction.userIds.some((id) => String(id) === user.id)
         if (hasReacted) {
-            reaction.userIds.pull(new mongoose.Types.ObjectId(user.id))
+            reaction.userIds = reaction.userIds.filter((id) => String(id) !== user.id)
             if (!reaction.userIds.length) post.reactions.pull(reaction)
         } else {
             reaction.userIds.push(new mongoose.Types.ObjectId(user.id))
