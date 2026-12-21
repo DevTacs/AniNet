@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 640" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="640" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#31215b"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="orb" x1="150" y1="170" x2="340" y2="390" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h480v640H0z"/>
+  <circle cx="240" cy="280" r="116" fill="url(#orb)" opacity=".8"/>
+  <path d="M240 183c-52 0-94 42-94 94 0 33 17 62 43 79l-15 66 66-34 66 34-15-66c26-17 43-46 43-79 0-52-42-94-94-94Z" stroke="#fff" stroke-opacity=".85" stroke-width="8"/>
+  <path d="M205 267h2m68 0h2m-69 42c18 17 39 17 57 0" stroke="#fff" stroke-linecap="round" stroke-width="9"/>
+  <path d="M62 500h356" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
+  <text x="240" y="550" fill="#fff" fill-opacity=".88" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5" text-anchor="middle">ANINET</text>
+  <text x="240" y="583" fill="#fff" fill-opacity=".55" font-family="Arial,sans-serif" font-size="13" letter-spacing="3" text-anchor="middle">ARTWORK UNAVAILABLE</text>
+</svg>

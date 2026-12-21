@@ -1,5 +1,6 @@
 import {useNavigate} from "@tanstack/react-router"
 import {PlayIcon} from "lucide-react"
+import AnimeImage from "@/components/anime-image"
 
 type AnimeDetails = {
     _id: string
@@ -20,8 +21,9 @@ export default function BookmarkCard({anime}: {anime: AnimeDetails}) {
             {/* Card */}
             <div className="relative overflow-hidden rounded-xl bg-white/5 hover:scale-105 transition">
                 {/* Image */}
-                <img
+                <AnimeImage
                     src={anime.imagePath}
+                    alt={anime.name}
                     className="w-full h-60 object-cover"
                 />
 

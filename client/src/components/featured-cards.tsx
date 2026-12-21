@@ -2,6 +2,7 @@ import type {AnimeDetails} from "@/types/anime.type"
 import {useNavigate} from "@tanstack/react-router"
 import {PlayIcon} from "lucide-react"
 import EmptyState from "./browse/empty-state"
+import AnimeImage from "./anime-image"
 
 export default function FeaturedCards({data}: {data: AnimeDetails[]}) {
     const navigate = useNavigate()
@@ -29,8 +30,9 @@ export default function FeaturedCards({data}: {data: AnimeDetails[]}) {
                                     {/* Card */}
                                     <div className="relative overflow-hidden rounded-xl bg-white/5 hover:scale-105 transition">
                                         {/* Image */}
-                                        <img
+                                        <AnimeImage
                                             src={anime.imagePath}
+                                            alt={anime.name}
                                             className="w-full h-60 object-cover"
                                         />
 
