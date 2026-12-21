@@ -1,7 +1,16 @@
-import {getCommunityPostsAsync} from "@/services/anime.service"
-import {useQuery} from "@tanstack/react-query"
+import {
+    addCommunityReplyAsync,
+    getCommunityPostsAsync,
+    toggleCommunityReactionAsync,
+    type CommunityPost,
+} from "@/services/anime.service"
+import {api} from "@/configs/axios.config"
+import {Button} from "@/components/ui/button"
+import {Input} from "@/components/ui/input"
+import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 import {Link} from "@tanstack/react-router"
-import {MessageCircle} from "lucide-react"
+import {MessageCircle, Send} from "lucide-react"
+import {useState} from "react"
 
 export default function AnimeCommunityDiscussions({
     animeId,
@@ -10,9 +19,37 @@ export default function AnimeCommunityDiscussions({
     animeId: number
     animeTitle: string
 }) {
+    const queryClient = useQueryClient()
+    const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({})
+    const queryKey = ["community-posts", animeId]
+    const auth = useQuery({
+        queryKey: ["auth", "authenticated"],
+        queryFn: async () => (await api.get("/auth/authenticated")).data,
+        retry: false,
+    })
     const {data = [], isLoading, isError} = useQuery({
-        queryKey: ["community-posts", animeId],
+        queryKey,
         queryFn: () => getCommunityPostsAsync(animeId),
+    })
+    const reply = useMutation({
+        mutationFn: ({postId, body}: {postId: string; body: string}) =>
+            addCommunityReplyAsync(postId, body),
+        onSuccess: async (_, {postId}) => {
+            setReplyDrafts((current) => ({...current, [postId]: ""}))
+            await queryClient.invalidateQueries({queryKey})
+        },
+    })
+    const reaction = useMutation({
+        mutationFn: ({postId, emoji}: {postId: string; emoji: string}) =>
+            toggleCommunityReactionAsync(postId, emoji),
+        onSuccess: async (result, {postId}) => {
+            queryClient.setQueryData<CommunityPost[]>(queryKey, (current) =>
+                current?.map((post) =>
+                    post._id === postId ? {...post, reactions: result.reactions} : post,
+                ),
+            )
+            await queryClient.invalidateQueries({queryKey})
+        },
     })
     const discussions = data.slice(0, 3)
 
@@ -56,6 +93,53 @@ export default function AnimeCommunityDiscussions({
                                     {post.reactions.reduce((total, reaction) => total + reaction.count, 0)} reactions
                                 </span>
                             </div>
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                                {["👍", "❤️", "😂", "🔥", "👏"].map((emoji) => {
+                                    const current = post.reactions?.find((item) => item.emoji === emoji)
+                                    return (
+                                        <button
+                                            key={emoji}
+                                            type="button"
+                                            disabled={!auth.data || reaction.isLoading}
+                                            title={auth.data ? `${emoji} reaction` : "Sign in to react"}
+                                            aria-pressed={Boolean(current?.reactedByMe)}
+                                            onClick={() => reaction.mutate({postId: post._id, emoji})}
+                                            className={`rounded-full border px-2.5 py-1 text-xs transition disabled:cursor-not-allowed disabled:opacity-50 ${current?.reactedByMe ? "border-accent/50 bg-accent/15" : "border-white/10 hover:bg-white/10"}`}>
+                                            {emoji} {current?.count ?? 0}
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                            {post.replies.length > 0 && (
+                                <div className="mt-3 space-y-2 border-l border-white/10 pl-3">
+                                    {post.replies.map((item, index) => (
+                                        <p key={`${post._id}-${index}`} className="text-sm text-foreground/75">
+                                            <strong className="text-foreground">{item.authorName}:</strong> {item.body}
+                                        </p>
+                                    ))}
+                                </div>
+                            )}
+                            {auth.data ? (
+                                <form
+                                    className="mt-3 flex gap-2"
+                                    onSubmit={(event) => {
+                                        event.preventDefault()
+                                        const body = replyDrafts[post._id]?.trim()
+                                        if (body) reply.mutate({postId: post._id, body})
+                                    }}>
+                                    <Input
+                                        value={replyDrafts[post._id] ?? ""}
+                                        onChange={(event) => setReplyDrafts((current) => ({...current, [post._id]: event.target.value}))}
+                                        maxLength={2000}
+                                        placeholder="Write a reply"
+                                    />
+                                    <Button type="submit" size="icon" aria-label="Send reply" disabled={!replyDrafts[post._id]?.trim() || reply.isLoading}>
+                                        <Send />
+                                    </Button>
+                                </form>
+                            ) : (
+                                <p className="mt-3 text-xs text-muted-foreground">Sign in to reply or react.</p>
+                            )}
                         </article>
                     ))}
                 </div>
