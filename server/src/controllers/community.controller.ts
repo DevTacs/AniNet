@@ -1,6 +1,7 @@
 import {type Request, type Response} from "express"
 import mongoose from "mongoose"
 import CommunityPost from "../models/community-post.model.js"
+import User from "../models/users.model.js"
 import {type JwtPayload} from "../types/auth.type.js"
 
 export const getCommunityPostsAsync = async (req: Request, res: Response) => {
@@ -11,8 +12,20 @@ export const getCommunityPostsAsync = async (req: Request, res: Response) => {
     const filter = animeId === null ? {} : {animeId}
     const userId = (req.user as JwtPayload | undefined)?.id
     const posts = await CommunityPost.find(filter).sort({updatedAt: -1}).limit(100).lean()
+    const authorIds = new Set<string>()
+    for (const post of posts) {
+        authorIds.add(String(post.authorId))
+        for (const reply of post.replies ?? []) authorIds.add(String(reply.authorId))
+    }
+    const users = await User.find({_id: {$in: [...authorIds]}}).select("avatar").lean()
+    const avatarByUserId = new Map(users.map((user) => [String(user._id), user.avatar ?? ""]))
     res.json(posts.map(({reactions = [], ...post}) => ({
         ...post,
+        authorAvatar: avatarByUserId.get(String(post.authorId)) ?? post.authorAvatar ?? "",
+        replies: (post.replies ?? []).map((reply) => ({
+            ...reply,
+            authorAvatar: avatarByUserId.get(String(reply.authorId)) ?? reply.authorAvatar ?? "",
+        })),
         reactions: reactions.map(({emoji, userIds = []}) => ({
             emoji,
             count: userIds.length,

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import CommunityPost from "../models/community-post.model.js";
+import User from "../models/users.model.js";
 export const getCommunityPostsAsync = async (req, res) => {
     const animeId = req.query.animeId ? Number(req.query.animeId) : null;
     if (req.query.animeId && (!Number.isInteger(animeId) || (animeId ?? 0) <= 0)) {
@@ -8,8 +9,21 @@ export const getCommunityPostsAsync = async (req, res) => {
     const filter = animeId === null ? {} : { animeId };
     const userId = req.user?.id;
     const posts = await CommunityPost.find(filter).sort({ updatedAt: -1 }).limit(100).lean();
+    const authorIds = new Set();
+    for (const post of posts) {
+        authorIds.add(String(post.authorId));
+        for (const reply of post.replies ?? [])
+            authorIds.add(String(reply.authorId));
+    }
+    const users = await User.find({ _id: { $in: [...authorIds] } }).select("avatar").lean();
+    const avatarByUserId = new Map(users.map((user) => [String(user._id), user.avatar ?? ""]));
     res.json(posts.map(({ reactions = [], ...post }) => ({
         ...post,
+        authorAvatar: avatarByUserId.get(String(post.authorId)) ?? post.authorAvatar ?? "",
+        replies: (post.replies ?? []).map((reply) => ({
+            ...reply,
+            authorAvatar: avatarByUserId.get(String(reply.authorId)) ?? reply.authorAvatar ?? "",
+        })),
         reactions: reactions.map(({ emoji, userIds = [] }) => ({
             emoji,
             count: userIds.length,
@@ -34,6 +48,7 @@ export const createCommunityPostAsync = async (req, res) => {
         animeTitle,
         authorId: user.id,
         authorName: user.username,
+        authorAvatar: user.avatar ?? "",
         title,
         body,
     });
@@ -51,7 +66,12 @@ export const addCommunityReplyAsync = async (req, res) => {
     const post = await CommunityPost.findById(req.params.id);
     if (!post)
         return res.status(404).json({ message: "Discussion not found." });
-    post.replies.push({ authorId: user.id, authorName: user.username, body });
+    post.replies.push({
+        authorId: user.id,
+        authorName: user.username,
+        authorAvatar: user.avatar ?? "",
+        body,
+    });
     await post.save();
     res.json(post);
 };
