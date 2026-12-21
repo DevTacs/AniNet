@@ -54,12 +54,16 @@ export default function AnimeMetaData({
                     {data?.duration}
                 </p>
                 <p>
+                    <span className="font-semibold">MAL Score:</span>{" "}
+                    {data?.malScore || "Unknown"}
+                </p>
+                <p>
                     <span className="font-semibold">Ratings:</span>{" "}
-                    {data?.ratingsNum}
+                    {data?.ratingsNum ?? "Unknown"}
                 </p>
                 <p>
                     <span className="font-semibold">Episodes:</span>{" "}
-                    {data?.epCount}
+                    {data?.epCount ?? "Unknown"}
                 </p>
             </div>
 
