@@ -32,7 +32,7 @@ export default function BookmarkCard({anime}: {anime: AnimeDetails}) {
                 <AnimeQuickPreview animeId={Number(anime.animeId)} />
 
                 {/* Overlay */}
-                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
+                <div className="pointer-events-none absolute inset-0 z-20 flex items-start justify-center pt-12 opacity-0 transition group-hover:opacity-100">
                     <span className="bg-accent px-4 py-2 rounded text-sm font-medium flex flex-row items-center">
                         <PlayIcon className="w-4 h-4 mr-2" />
                         <span>Watch</span>
