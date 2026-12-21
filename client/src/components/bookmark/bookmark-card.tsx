@@ -1,5 +1,5 @@
-import {useNavigate} from "@tanstack/react-router"
-import {PlayIcon} from "lucide-react"
+import {Link, useNavigate} from "@tanstack/react-router"
+import {MessageCircle, PlayIcon} from "lucide-react"
 import AnimeImage from "@/components/anime-image"
 import WatchlistButton from "@/components/watchlist-button"
 import AnimeQuickPreview from "@/components/anime-quick-preview"
@@ -47,6 +47,13 @@ export default function BookmarkCard({anime}: {anime: AnimeDetails}) {
             <h3 className="text-sm mt-2 line-clamp-2 text-foreground/90 group-hover:text-foreground transition">
                 {anime.name}
             </h3>
+            <Link
+                to="/anime/community"
+                search={{animeId: anime.animeId, animeTitle: anime.name}}
+                onClick={(event) => event.stopPropagation()}
+                className="mt-1 inline-flex items-center gap-1 text-xs text-accent hover:underline">
+                <MessageCircle className="size-3" /> Discuss
+            </Link>
         </div>
     )
 }

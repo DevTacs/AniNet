@@ -1,6 +1,6 @@
 import type {AnimeDetails} from "@/types/anime.type"
-import {useNavigate} from "@tanstack/react-router"
-import {PlayIcon} from "lucide-react"
+import {Link, useNavigate} from "@tanstack/react-router"
+import {MessageCircle, PlayIcon} from "lucide-react"
 import EmptyState from "./browse/empty-state"
 import AnimeImage from "./anime-image"
 import WatchlistButton from "./watchlist-button"
@@ -56,6 +56,13 @@ export default function FeaturedCards({data}: {data: AnimeDetails[]}) {
                                     <h3 className="text-sm mt-2 line-clamp-2 text-foreground/90 group-hover:text-foreground transition">
                                         {anime.name}
                                     </h3>
+                                    <Link
+                                        to="/anime/community"
+                                        search={{animeId: String(anime._id), animeTitle: anime.name}}
+                                        onClick={(event) => event.stopPropagation()}
+                                        className="mt-1 inline-flex items-center gap-1 text-xs text-accent hover:underline">
+                                        <MessageCircle className="size-3" /> Discuss
+                                    </Link>
                                 </div>
                             ))}
                     </div>

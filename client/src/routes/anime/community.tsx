@@ -10,15 +10,29 @@ import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
 import {createFileRoute, Link} from "@tanstack/react-router"
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
-import {MessageCircle, Send} from "lucide-react"
+import {MessageCircle, Send, X} from "lucide-react"
 import {useState} from "react"
+import {useDebounce} from "use-debounce"
 
-export const Route = createFileRoute("/anime/community")({component: CommunityPage})
+export const Route = createFileRoute("/anime/community")({
+    component: CommunityPage,
+    validateSearch: (search: Record<string, unknown>) => ({
+        animeId: typeof search.animeId === "string" ? search.animeId : undefined,
+        animeTitle: typeof search.animeTitle === "string" ? search.animeTitle : undefined,
+    }),
+})
 
 function CommunityPage() {
+    const routeSearch = Route.useSearch()
     const queryClient = useQueryClient()
-    const [animeSearch, setAnimeSearch] = useState("")
-    const [selectedAnime, setSelectedAnime] = useState<{_id: number; name: string} | null>(null)
+    const [animeSearch, setAnimeSearch] = useState(routeSearch.animeTitle ?? "")
+    const initialAnimeId = Number(routeSearch.animeId)
+    const [selectedAnime, setSelectedAnime] = useState<{_id: number; name: string} | null>(
+        Number.isInteger(initialAnimeId) && initialAnimeId > 0 && routeSearch.animeTitle
+            ? {_id: initialAnimeId, name: routeSearch.animeTitle}
+            : null,
+    )
+    const [debouncedAnimeSearch] = useDebounce(animeSearch, 350)
     const [title, setTitle] = useState("")
     const [body, setBody] = useState("")
     const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({})
@@ -28,9 +42,9 @@ function CommunityPage() {
         retry: false,
     })
     const results = useQuery({
-        queryKey: ["community-anime-search", animeSearch],
-        queryFn: () => getFeaturedAnimeAsync(animeSearch, 1),
-        enabled: animeSearch.trim().length >= 2 && !selectedAnime,
+        queryKey: ["community-anime-search", debouncedAnimeSearch],
+        queryFn: () => getFeaturedAnimeAsync(debouncedAnimeSearch, 1),
+        enabled: debouncedAnimeSearch.trim().length >= 2 && !selectedAnime,
     })
     const posts = useQuery({queryKey: ["community-posts"], queryFn: () => getCommunityPostsAsync()})
     const create = useMutation({
@@ -72,7 +86,18 @@ function CommunityPage() {
                         <Input value={selectedAnime?.name ?? animeSearch} onChange={(event) => {
                             setSelectedAnime(null)
                             setAnimeSearch(event.target.value)
-                        }} placeholder="Find an anime" />
+                        }} placeholder="Search anime by title…" />
+                        {selectedAnime && (
+                            <button type="button" aria-label="Clear selected anime" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground" onClick={() => {
+                                setSelectedAnime(null)
+                                setAnimeSearch("")
+                            }}>
+                                <X className="size-4" />
+                            </button>
+                        )}
+                        {!selectedAnime && debouncedAnimeSearch.trim().length >= 2 && results.isFetching && (
+                            <p className="absolute z-20 mt-1 w-full rounded-lg border border-white/10 bg-background px-3 py-2 text-xs text-muted-foreground">Searching anime…</p>
+                        )}
                         {!selectedAnime && visibleResults.length > 0 && (
                             <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-white/10 bg-background shadow-xl">
                                 {visibleResults.map((anime) => (
