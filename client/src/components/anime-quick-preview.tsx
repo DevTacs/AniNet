@@ -51,21 +51,35 @@ export default function AnimeQuickPreview({animeId}: {animeId: number}) {
                 }
             }}>
             {open && (
-                <div className="flex h-full flex-col justify-end gap-1.5 text-left text-[11px] leading-snug">
-                    <p className="line-clamp-4 text-white/90">
-                        {data?.description || (isFetching ? "Loading synopsis…" : "Synopsis unavailable.")}
-                    </p>
-                    <p className="font-semibold text-amber-300">
-                        ★ {data?.malScore || "N/A"} <span className="text-white/60">· {data?.epCount ?? "—"} episodes</span>
-                    </p>
+                <div className="flex h-full flex-col gap-1.5 overflow-y-auto text-left text-[10px] leading-snug">
+                    <div>
+                        <p className="line-clamp-2 text-xs font-semibold">{data?.name}</p>
+                        <p className="text-white/65">
+                            {data?.premiered || "Premiere unknown"}
+                            {data?.status ? ` · ${data.status}` : ""}
+                        </p>
+                    </div>
                     <div className="flex flex-wrap gap-1">
-                        {(data?.genres ?? []).slice(0, 3).map((genre) => (
+                        {(data?.genres ?? []).map((genre) => (
                             <span key={genre} className="rounded-full bg-white/15 px-1.5 py-0.5">
                                 {genre}
                             </span>
                         ))}
                     </div>
-                    <span className="mt-1 text-[9px] text-white/50">Long press to preview · release to dismiss</span>
+                    <div className="space-y-0.5 text-white/75">
+                        <p><strong className="text-white">Aired:</strong> {data?.aired || "Unknown"}</p>
+                        <p><strong className="text-white">Studios:</strong> {data?.studios || "Unknown"}</p>
+                        <p><strong className="text-white">Duration:</strong> {data?.duration || "Unknown"}</p>
+                        <p><strong className="text-white">Ratings:</strong> {data?.ratingsNum ?? "Unknown"}</p>
+                        <p><strong className="text-white">Episodes:</strong> {data?.epCount ?? "Unknown"}</p>
+                        <p className="text-amber-300"><strong>MAL Score:</strong> {data?.malScore || "Unknown"}</p>
+                    </div>
+                    <div>
+                        <p className="font-semibold text-white">Synopsis</p>
+                        <p className="line-clamp-5 text-white/80">
+                            {data?.description || (isFetching ? "Loading…" : "Unavailable.")}
+                        </p>
+                    </div>
                 </div>
             )}
         </div>
