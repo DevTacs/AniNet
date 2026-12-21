@@ -83,5 +83,11 @@ export const toggleCommunityReactionAsync = async (req: Request, res: Response) 
         }
     }
     await post.save()
-    res.json({message: "Reaction updated."})
+    res.json({
+        reactions: post.reactions.map(({emoji, userIds = []}) => ({
+            emoji,
+            count: userIds.length,
+            reactedByMe: userIds.some((id) => String(id) === user.id),
+        })),
+    })
 }

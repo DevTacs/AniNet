@@ -162,7 +162,7 @@ export const addCommunityReplyAsync = async (postId: string, body: string) =>
     (await api.post(`/anime/community/${postId}/replies`, {body})).data
 
 export const toggleCommunityReactionAsync = async (postId: string, emoji: string) =>
-    (await api.post(`/anime/community/${postId}/reactions`, {emoji})).data
+    (await api.post<{reactions: CommunityReaction[]}>(`/anime/community/${postId}/reactions`, {emoji})).data
 
 export const getInviteCodeAsync = async (): Promise<string> => {
     try {

@@ -74,7 +74,12 @@ function CommunityPage() {
     const reaction = useMutation({
         mutationFn: ({postId, emoji}: {postId: string; emoji: string}) =>
             toggleCommunityReactionAsync(postId, emoji),
-        onSuccess: async () => {
+        onSuccess: async (result, {postId}) => {
+            queryClient.setQueryData<CommunityPost[]>(["community-posts"], (current) =>
+                current?.map((post) =>
+                    post._id === postId ? {...post, reactions: result.reactions} : post,
+                ),
+            )
             await queryClient.invalidateQueries({queryKey: ["community-posts"]})
         },
     })

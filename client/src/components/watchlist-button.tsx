@@ -56,7 +56,7 @@ export default function WatchlistButton({animeId}: {animeId: number}) {
                 event.stopPropagation()
                 mutation.mutate(nextStatus)
             }}
-            className={`absolute right-2 top-2 z-10 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium text-white backdrop-blur disabled:opacity-60 ${statusColor}`}>
+            className={`absolute right-2 top-2 z-20 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium text-white backdrop-blur disabled:opacity-60 ${statusColor}`}>
             {mutation.isLoading ? (
                 <LoaderCircle className="size-3.5 animate-spin" />
             ) : currentStatus ? (

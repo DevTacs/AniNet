@@ -41,7 +41,7 @@ export default function FeaturedCards({data}: {data: AnimeDetails[]}) {
                                         <AnimeQuickPreview animeId={anime._id} />
 
                                         {/* Overlay */}
-                                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                                        <div className="absolute inset-0 z-10 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                                             <span className="bg-accent px-4 py-2 rounded text-sm font-medium flex flex-row items-center">
                                                 <PlayIcon className="w-4 h-4 mr-2" />
                                                 <span>Watch</span>
