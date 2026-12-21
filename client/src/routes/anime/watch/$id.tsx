@@ -1,6 +1,7 @@
 import AnimeEpisodes from "@/components/watch/anime-episode"
 import AnimeMetaData from "@/components/watch/anime-metadata"
 import AnimePlayer from "@/components/watch/anime-player"
+import AnimeCommunityDiscussions from "@/components/watch/anime-community-discussions"
 import EmptyState from "@/components/watch/empty-state"
 import ImagePanel from "@/components/watch/image-panel"
 import LoadingState from "@/components/watch/loading-state"
@@ -196,6 +197,7 @@ function RouteComponent() {
                     setSelectedEpisode={handleSelectEpisode}
                 />
             </div>
+            <AnimeCommunityDiscussions animeId={Number(id)} animeTitle={data.name} />
         </div>
     )
 }
