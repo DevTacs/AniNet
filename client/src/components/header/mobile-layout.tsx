@@ -35,6 +35,7 @@ export default function MobileLayout({
             {data && (
                 <>
                     <Navigation label="Bookmarks" path="/anime/bookmark" />
+                    <Navigation label="Lists" path="/anime/lists" />
                     <Button
                         onClick={() => {
                             setOpen(false)

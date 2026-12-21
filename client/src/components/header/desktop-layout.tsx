@@ -33,6 +33,7 @@ export default function DesktopLayout({
             {data && (
                 <>
                     <Navigation label="Bookmarks" path="/anime/bookmark" />
+                    <Navigation label="Lists" path="/anime/lists" />
                     <Button
                         onClick={() => setOpenCall(!openCall)}
                         className="text-sm bg-accent text-foreground hover:bg-accent/80 transition cursor-pointer">

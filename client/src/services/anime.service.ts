@@ -95,10 +95,11 @@ export const getAnimeBookmarksAsync = async (
     search: string,
     page: number,
     category: string,
+    limit = 10,
 ) => {
     try {
         const {data} = await api.get(
-            `/anime/bookmarks?search=${search}&page=${page}&category=${category}&limit=10`,
+            `/anime/bookmarks?search=${search}&page=${page}&category=${category}&limit=${limit}`,
         )
         return data
     } catch (error) {
@@ -106,6 +107,32 @@ export const getAnimeBookmarksAsync = async (
         throw error
     }
 }
+
+export type SharedListAnime = {animeId: number; name: string; imagePath: string}
+export type SharedList = {
+    _id: string
+    title: string
+    ownerName: string
+    shareId: string
+    anime: SharedListAnime[]
+}
+
+export const getMySharedListsAsync = async (): Promise<SharedList[]> =>
+    (await api.get("/anime/lists")).data
+
+export const createSharedListAsync = async (
+    title: string,
+    animeIds: number[],
+): Promise<SharedList> =>
+    (await api.post("/anime/lists", {title, animeIds})).data
+
+export const updateSharedListAsync = async (
+    id: string,
+    payload: {title?: string; animeIds?: number[]},
+): Promise<SharedList> => (await api.put(`/anime/lists/${id}`, payload)).data
+
+export const getSharedListAsync = async (shareId: string): Promise<SharedList> =>
+    (await api.get(`/anime/lists/shared/${shareId}`)).data
 
 export const getInviteCodeAsync = async (): Promise<string> => {
     try {

@@ -10,6 +10,12 @@ import {
     toggleAnimeBookmarkAsync,
 } from "../controllers/anime.controller.js"
 import {isAuthenticated} from "../middlewares/auth.middleware.js"
+import {
+    createSharedListAsync,
+    getMySharedListsAsync,
+    getSharedListAsync,
+    updateSharedListAsync,
+} from "../controllers/shared-list.controller.js"
 
 const router = express.Router()
 
@@ -20,6 +26,10 @@ router.get(
 )
 router.get("/featured", getTopRatedAnimeAsync)
 router.get("/browse", getAnimeByCategoryAsync)
+router.get("/lists/shared/:shareId", getSharedListAsync)
+router.get("/lists", isAuthenticated, getMySharedListsAsync)
+router.post("/lists", isAuthenticated, createSharedListAsync)
+router.put("/lists/:id", isAuthenticated, updateSharedListAsync)
 router
     .route("/bookmark")
     .get(isAuthenticated, checkBookmarkAsync)
