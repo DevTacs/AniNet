@@ -90,10 +90,13 @@ export const checkBookmarkAsync = async (req: Request, res: Response) => {
             })
         }
 
-        const exists = await Bookmark.exists({user: objectId, animeId})
-        if (!exists) return res.json({exists: false})
-
-        res.json({exists: true})
+        const bookmark = await Bookmark.findOne({user: objectId, animeId})
+            .select("status")
+            .lean()
+        res.json({
+            exists: Boolean(bookmark),
+            status: bookmark?.status ?? null,
+        })
     } catch (error) {
         console.log(error)
         res.status(500).json({message: "Internal server error"})
@@ -103,7 +106,32 @@ export const checkBookmarkAsync = async (req: Request, res: Response) => {
 export const toggleAnimeBookmarkAsync = async (req: Request, res: Response) => {
     try {
         const user = req.user as JwtPayload
-        const {animeId} = req.body
+        const {animeId, status} = req.body
+
+        if (status !== undefined) {
+            const allowedStatuses = ["plan-to-watch", "watching", "completed"]
+            if (!allowedStatuses.includes(status)) {
+                return res.status(400).json({message: "Invalid watchlist status"})
+            }
+
+            const anime = await getInfo(animeId)
+            if (!anime) return res.status(404).json({message: "Anime not found"})
+            await Bookmark.findOneAndUpdate(
+                {user: user.id, animeId},
+                {
+                    $set: {status},
+                    $setOnInsert: {
+                        user: user.id,
+                        animeId,
+                        name: anime.Name,
+                        imagePath: anime.ImagePath,
+                        genre: anime.Genres,
+                    },
+                },
+                {upsert: true, new: true, setDefaultsOnInsert: true},
+            )
+            return res.json({message: "Watchlist updated", status})
+        }
 
         const exist = await Bookmark.where({user: user.id, animeId})
         if (exist.length == 0) {

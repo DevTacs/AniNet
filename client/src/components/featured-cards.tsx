@@ -3,6 +3,7 @@ import {useNavigate} from "@tanstack/react-router"
 import {PlayIcon} from "lucide-react"
 import EmptyState from "./browse/empty-state"
 import AnimeImage from "./anime-image"
+import WatchlistButton from "./watchlist-button"
 
 export default function FeaturedCards({data}: {data: AnimeDetails[]}) {
     const navigate = useNavigate()
@@ -29,6 +30,7 @@ export default function FeaturedCards({data}: {data: AnimeDetails[]}) {
                                     className="group cursor-pointer">
                                     {/* Card */}
                                     <div className="relative overflow-hidden rounded-xl bg-white/5 hover:scale-105 transition">
+                                        <WatchlistButton animeId={anime._id} />
                                         {/* Image */}
                                         <AnimeImage
                                             src={anime.imagePath}

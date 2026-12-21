@@ -59,7 +59,12 @@ export const getAnimeByCategory = async (
     }
 }
 
-export const checkBookmarkAsync = async (animeId: number) => {
+export type WatchlistStatus = "plan-to-watch" | "watching" | "completed"
+
+export const checkBookmarkAsync = async (animeId: number): Promise<{
+    exists: boolean
+    status: WatchlistStatus | null
+}> => {
     try {
         const {
             data: {exists},
@@ -80,6 +85,13 @@ export const toggleAnimeBookmarkAsync = async (animeId: number) => {
         console.log(error)
         throw error
     }
+}
+
+export const setAnimeWatchlistStatusAsync = async (
+    animeId: number,
+    status: WatchlistStatus,
+) => {
+    await api.put("/anime/bookmark", {animeId, status})
 }
 export const getAnimeBookmarksAsync = async (
     search: string,

@@ -1,6 +1,7 @@
 import {useNavigate} from "@tanstack/react-router"
 import {PlayIcon} from "lucide-react"
 import AnimeImage from "@/components/anime-image"
+import WatchlistButton from "@/components/watchlist-button"
 
 type AnimeDetails = {
     _id: string
@@ -20,6 +21,7 @@ export default function BookmarkCard({anime}: {anime: AnimeDetails}) {
             className="group cursor-pointer">
             {/* Card */}
             <div className="relative overflow-hidden rounded-xl bg-white/5 hover:scale-105 transition">
+                <WatchlistButton animeId={Number(anime.animeId)} />
                 {/* Image */}
                 <AnimeImage
                     src={anime.imagePath}
