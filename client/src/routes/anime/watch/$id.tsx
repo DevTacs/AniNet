@@ -41,6 +41,7 @@ function RouteComponent() {
         syncWatching,
     } = useWatchTogetherContext()
     const [justSynced, setJustSynced] = useState(false)
+    const [playerSyncAt, setPlayerSyncAt] = useState(0)
     const syncTimerRef = useRef<number | null>(null)
     const lastAppliedSyncAtRef = useRef<number>(0)
 
@@ -86,7 +87,10 @@ function RouteComponent() {
             episodeNumber: matched?.ep ?? null,
             episodeSrc: selectedEpisode,
         })
-        if (ok) flashSynced()
+        if (ok) {
+            setPlayerSyncAt(Date.now())
+            flashSynced()
+        }
     }
 
     useEffect(() => {
@@ -102,6 +106,7 @@ function RouteComponent() {
         }
         lastAppliedSyncAtRef.current = nowWatching.updatedAt
         setSelectedEpisode(nowWatching.episodeSrc)
+        setPlayerSyncAt(nowWatching.updatedAt)
     }, [followHost, nowWatching, id, currentSocketId, setSelectedEpisode])
 
     const handleOnBookmarkClickAsync = async () => {
@@ -181,7 +186,10 @@ function RouteComponent() {
             )}
 
             <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-6 mt-10">
-                <AnimePlayer selectedEpisode={selectedEpisode} />
+                <AnimePlayer
+                    key={`${selectedEpisode}:${playerSyncAt}`}
+                    selectedEpisode={selectedEpisode}
+                />
                 <AnimeEpisodes
                     episodes={episodes}
                     selectedEpisode={selectedEpisode}
