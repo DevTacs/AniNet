@@ -134,6 +134,31 @@ export const updateSharedListAsync = async (
 export const getSharedListAsync = async (shareId: string): Promise<SharedList> =>
     (await api.get(`/anime/lists/shared/${shareId}`)).data
 
+export type CommunityReply = {authorName: string; body: string; createdAt: string}
+export type CommunityPost = {
+    _id: string
+    animeId: number
+    animeTitle: string
+    authorName: string
+    title: string
+    body: string
+    replies: CommunityReply[]
+    createdAt: string
+}
+
+export const getCommunityPostsAsync = async (animeId?: number): Promise<CommunityPost[]> =>
+    (await api.get("/anime/community", {params: animeId ? {animeId} : undefined})).data
+
+export const createCommunityPostAsync = async (payload: {
+    animeId: number
+    animeTitle: string
+    title: string
+    body: string
+}) => (await api.post("/anime/community", payload)).data
+
+export const addCommunityReplyAsync = async (postId: string, body: string) =>
+    (await api.post(`/anime/community/${postId}/replies`, {body})).data
+
 export const getInviteCodeAsync = async (): Promise<string> => {
     try {
         const {

@@ -32,6 +32,7 @@ export default function MobileLayout({
     return (
         <div className="md:hidden flex flex-col gap-2 pt-2 px-4 pb-4 space-y-3 border-t border-white/10">
             <Navigation label="Browse" path="/anime/browse" />
+            <Navigation label="Community" path="/anime/community" />
             {data && (
                 <>
                     <Navigation label="Bookmarks" path="/anime/bookmark" />

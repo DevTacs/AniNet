@@ -30,6 +30,7 @@ export default function DesktopLayout({
     return (
         <nav className="hidden md:flex items-center gap-8">
             <Navigation label="Browse" path="/anime/browse" />
+            <Navigation label="Community" path="/anime/community" />
             {data && (
                 <>
                     <Navigation label="Bookmarks" path="/anime/bookmark" />

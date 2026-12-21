@@ -16,6 +16,11 @@ import {
     getSharedListAsync,
     updateSharedListAsync,
 } from "../controllers/shared-list.controller.js"
+import {
+    addCommunityReplyAsync,
+    createCommunityPostAsync,
+    getCommunityPostsAsync,
+} from "../controllers/community.controller.js"
 
 const router = express.Router()
 
@@ -30,6 +35,9 @@ router.get("/lists/shared/:shareId", getSharedListAsync)
 router.get("/lists", isAuthenticated, getMySharedListsAsync)
 router.post("/lists", isAuthenticated, createSharedListAsync)
 router.put("/lists/:id", isAuthenticated, updateSharedListAsync)
+router.get("/community", getCommunityPostsAsync)
+router.post("/community", isAuthenticated, createCommunityPostAsync)
+router.post("/community/:id/replies", isAuthenticated, addCommunityReplyAsync)
 router
     .route("/bookmark")
     .get(isAuthenticated, checkBookmarkAsync)
