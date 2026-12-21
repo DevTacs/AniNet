@@ -2,6 +2,7 @@ import {useNavigate} from "@tanstack/react-router"
 import {PlayIcon} from "lucide-react"
 import AnimeImage from "@/components/anime-image"
 import WatchlistButton from "@/components/watchlist-button"
+import AnimeQuickPreview from "@/components/anime-quick-preview"
 
 type AnimeDetails = {
     _id: string
@@ -28,6 +29,7 @@ export default function BookmarkCard({anime}: {anime: AnimeDetails}) {
                     alt={anime.name}
                     className="w-full h-60 object-cover"
                 />
+                <AnimeQuickPreview animeId={Number(anime.animeId)} />
 
                 {/* Overlay */}
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">

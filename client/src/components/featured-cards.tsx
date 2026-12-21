@@ -4,6 +4,7 @@ import {PlayIcon} from "lucide-react"
 import EmptyState from "./browse/empty-state"
 import AnimeImage from "./anime-image"
 import WatchlistButton from "./watchlist-button"
+import AnimeQuickPreview from "./anime-quick-preview"
 
 export default function FeaturedCards({data}: {data: AnimeDetails[]}) {
     const navigate = useNavigate()
@@ -37,6 +38,7 @@ export default function FeaturedCards({data}: {data: AnimeDetails[]}) {
                                             alt={anime.name}
                                             className="w-full h-60 object-cover"
                                         />
+                                        <AnimeQuickPreview animeId={anime._id} />
 
                                         {/* Overlay */}
                                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
