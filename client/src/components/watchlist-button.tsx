@@ -27,6 +27,9 @@ export default function WatchlistButton({animeId}: {animeId: number}) {
             setAnimeWatchlistStatusAsync(animeId, status),
         onSuccess: async (_, status) => {
             setOptimisticStatus(status)
+            await queryClient.invalidateQueries({
+                queryKey: ["bookmark", String(animeId)],
+            })
             await queryClient.invalidateQueries({queryKey: ["bookmarks"]})
         },
     })

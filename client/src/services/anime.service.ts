@@ -66,12 +66,10 @@ export const checkBookmarkAsync = async (animeId: number): Promise<{
     status: WatchlistStatus | null
 }> => {
     try {
-        const {
-            data: {exists},
-        } = await api.get("/anime/bookmark", {
+        const {data} = await api.get("/anime/bookmark", {
             params: {animeId},
         })
-        return exists
+        return data
     } catch (error) {
         console.log(error)
         throw error
