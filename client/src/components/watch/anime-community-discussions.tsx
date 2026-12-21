@@ -85,7 +85,7 @@ export default function AnimeCommunityDiscussions({
                         <article key={post._id} className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                             <div className="flex items-center gap-2">
                                 <Avatar>
-                                    <AvatarImage src={post.authorAvatar || undefined} alt={post.authorName} />
+                                    <AvatarImage src={post.authorAvatar || undefined} alt={post.authorName} referrerPolicy="no-referrer" />
                                     <AvatarFallback>{post.authorName.slice(0, 1).toUpperCase()}</AvatarFallback>
                                 </Avatar>
                                 <div className="min-w-0">
@@ -124,7 +124,7 @@ export default function AnimeCommunityDiscussions({
                                     {post.replies.map((item, index) => (
                                         <div key={`${post._id}-${index}`} className="flex items-start gap-2 text-sm text-foreground/75">
                                             <Avatar size="sm">
-                                                <AvatarImage src={item.authorAvatar || undefined} alt={item.authorName} />
+                                                <AvatarImage src={item.authorAvatar || undefined} alt={item.authorName} referrerPolicy="no-referrer" />
                                                 <AvatarFallback>{item.authorName.slice(0, 1).toUpperCase()}</AvatarFallback>
                                             </Avatar>
                                             <p><strong className="text-foreground">{item.authorName}:</strong> {item.body}</p>
