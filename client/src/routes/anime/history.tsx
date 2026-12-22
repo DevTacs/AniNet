@@ -1,16 +1,23 @@
 import AnimeImage from "@/components/anime-image"
 import {getAnimeByIdAsync, getWatchHistoryAsync, type WatchHistoryEntry} from "@/services/anime.service"
-import {createFileRoute, useNavigate} from "@tanstack/react-router"
+import {api} from "@/configs/axios.config"
+import {createFileRoute, Link, useNavigate} from "@tanstack/react-router"
 import {useQuery} from "@tanstack/react-query"
-import {Play, RotateCcw} from "lucide-react"
+import {History, Play, RotateCcw} from "lucide-react"
 
 export const Route = createFileRoute("/anime/history")({component: WatchHistoryPage})
 
 function WatchHistoryPage() {
     const navigate = useNavigate()
+    const auth = useQuery({
+        queryKey: ["auth", "authenticated"],
+        queryFn: async () => (await api.get("/auth/authenticated")).data,
+        retry: false,
+    })
     const {data = [], isLoading, isError} = useQuery({
         queryKey: ["watch-history"],
         queryFn: getWatchHistoryAsync,
+        enabled: Boolean(auth.data),
     })
 
     const resume = (entry: WatchHistoryEntry) => {
@@ -28,7 +35,20 @@ function WatchHistoryPage() {
                 <h1 className="text-2xl font-bold">Watch history</h1>
                 <p className="mt-1 text-sm text-muted-foreground">Pick up where you left off.</p>
             </header>
-            {isLoading ? (
+            {auth.isLoading ? (
+                <p className="text-sm text-muted-foreground">Checking your account…</p>
+            ) : !auth.data ? (
+                <div className="mt-16 flex flex-col items-center justify-center text-center">
+                    <div className="mb-3 text-4xl text-muted-foreground"><History /></div>
+                    <h2 className="text-lg font-semibold text-white">Sign in to see your watch history.</h2>
+                    <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                        Your recently watched anime and episode progress will be saved here.
+                    </p>
+                    <Link to="/auth/login" className="mt-4 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110">
+                        Sign in
+                    </Link>
+                </div>
+            ) : isLoading ? (
                 <p className="text-sm text-muted-foreground">Loading watch history…</p>
             ) : isError ? (
                 <p className="rounded-xl border border-white/10 p-4 text-sm text-muted-foreground">Could not load watch history.</p>
