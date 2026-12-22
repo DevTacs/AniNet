@@ -114,9 +114,7 @@ function RootComponent() {
         <WatchTogetherProvider value={contextValue}>
             <header className="bg-background border-b border-white/10 backdrop-blur">
                 <div className="flex items-center justify-between px-4 md:px-20 py-4">
-                    <span className="text-2xl font-bold tracking-wide text-foreground">
-                        Ani<span className="text-accent">Net</span>
-                    </span>
+                    <img src="/aninet-logo.svg" alt="AniNet" className="h-10 w-auto" />
                     <DesktopLayout
                         data={data}
                         handleOnLoginClick={handleOnLoginClick}

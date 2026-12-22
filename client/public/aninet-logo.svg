@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 52" fill="none">
+  <defs>
+    <linearGradient id="mark" x1="4" y1="3" x2="45" y2="49" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF4B55"/>
+      <stop offset="1" stop-color="#E50914"/>
+    </linearGradient>
+    <linearGradient id="play" x1="26" y1="17" x2="42" y2="37" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF7A82"/>
+      <stop offset="1" stop-color="#E50914"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="50" height="50" rx="15" fill="#0B0F19"/>
+  <rect x="1.5" y="1.5" width="49" height="49" rx="14.5" stroke="#FFFFFF" stroke-opacity=".12"/>
+  <path d="m7 40.5 14-28.2c1-2 3.8-2 4.8 0l4.4 8.9-4.2 8.3-2.6-5.3-8.1 16.3H7Z" fill="url(#mark)"/>
+  <path d="m25.4 33.2 4.2-8.3 7.2 14.5c.3.6-.2 1.1-.8 1.1h-7.7l-2.9-7.3Z" fill="url(#mark)"/>
+  <path d="m24.6 18 14.2 8.2c.7.4.7 1.4 0 1.8l-9.3 5.4-4.2-8.5 3.6-2.1-6.2-3.6 1.9-1.2Z" fill="url(#play)"/>
+  <circle cx="21.5" cy="10.7" r="2.7" fill="#E50914"/>
+  <text x="64" y="36" fill="#F5F3FF" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="-.8">Ani</text>
+  <text x="108" y="36" fill="#E50914" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="-.8">Net</text>
+</svg>
