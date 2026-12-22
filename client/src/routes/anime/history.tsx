@@ -85,8 +85,14 @@ function WatchHistoryCard({
         : null
 
     return (
-        <article className="group flex min-h-44 gap-4 rounded-2xl border border-white/10 bg-linear-to-br from-white/[0.055] to-white/[0.02] p-4 shadow-sm transition hover:border-accent/35 hover:shadow-lg hover:shadow-accent/5">
-            <AnimeImage src={entry.imagePath} alt={entry.title} className="h-40 w-28 shrink-0 rounded-xl border border-white/10 object-cover shadow-md" />
+        <article className="group flex min-h-52 gap-4 rounded-2xl border border-white/10 bg-linear-to-br from-white/[0.055] to-white/[0.02] p-4 shadow-sm transition hover:border-accent/35 hover:shadow-lg hover:shadow-accent/5">
+            <div className="relative aspect-[2/3] w-32 shrink-0 self-start overflow-hidden rounded-xl border border-white/10 bg-white/5 shadow-md">
+                <AnimeImage
+                    src={entry.imagePath}
+                    alt={entry.title}
+                    className="absolute inset-0 h-full w-full object-cover object-center"
+                />
+            </div>
             <div className="flex min-w-0 flex-1 flex-col items-start gap-2.5">
                 <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground transition group-hover:text-white">{entry.title}</h2>
                 <p className="text-xs font-medium text-foreground/75">
