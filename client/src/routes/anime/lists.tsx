@@ -1,4 +1,5 @@
 import AnimeImage from "@/components/anime-image"
+import AnimeQuickPreview from "@/components/anime-quick-preview"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
 import {
@@ -9,7 +10,7 @@ import {
     type SharedList,
 } from "@/services/anime.service"
 import {createFileRoute, Link} from "@tanstack/react-router"
-import {Check, Copy, ExternalLink, Plus} from "lucide-react"
+import {Check, Copy, ExternalLink, MessageCircle, PlayIcon, Plus} from "lucide-react"
 import {useState} from "react"
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 
@@ -62,14 +63,11 @@ function ListsPage() {
             <section className="space-y-4 rounded-xl border border-white/10 bg-white/[0.03] p-5">
                 <h2 className="font-semibold">Create a list</h2>
                 <Input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={80} placeholder="e.g. Best short series" />
-                <div className="grid max-h-72 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid max-h-[34rem] grid-cols-2 gap-5 overflow-y-auto pr-1 md:grid-cols-4 lg:grid-cols-6">
                     {items.map((anime) => {
                         const id = Number(anime.animeId)
                         return (
-                            <label key={id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 p-2 text-sm hover:bg-white/5">
-                                <input type="checkbox" checked={selected.includes(id)} onChange={() => toggle(id, selected, setSelected)} />
-                                <span className="line-clamp-1">{anime.name}</span>
-                            </label>
+                            <AnimePickerCard key={id} anime={anime} selected={selected.includes(id)} onToggle={() => toggle(id, selected, setSelected)} />
                         )
                     })}
                     {!items.length && <p className="text-sm text-muted-foreground">Add anime to your watchlist first.</p>}
@@ -100,14 +98,11 @@ function ListsPage() {
                                     </Link>
                                 </div>
                             </div>
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                            <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-6">
                                 {items.map((anime) => {
                                     const id = Number(anime.animeId)
                                     return (
-                                        <label key={id} className="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg bg-white/5 p-2 text-xs">
-                                            <input type="checkbox" checked={ids.includes(id)} disabled={update.isLoading} onChange={() => toggle(id, ids, (nextIds) => update.mutate({list, animeIds: nextIds}))} />
-                                            <span className="line-clamp-1">{anime.name}</span>
-                                        </label>
+                                        <AnimePickerCard key={id} anime={anime} selected={ids.includes(id)} disabled={update.isLoading} onToggle={() => toggle(id, ids, (nextIds) => update.mutate({list, animeIds: nextIds}))} />
                                     )
                                 })}
                             </div>
@@ -117,5 +112,41 @@ function ListsPage() {
                 {!lists.isLoading && !lists.data?.length && <p className="text-sm text-muted-foreground">No shareable lists yet.</p>}
             </section>
         </main>
+    )
+}
+
+function AnimePickerCard({
+    anime,
+    selected,
+    disabled = false,
+    onToggle,
+}: {
+    anime: BookmarkItem
+    selected: boolean
+    disabled?: boolean
+    onToggle: () => void
+}) {
+    const animeId = Number(anime.animeId)
+    return (
+        <article className="group min-w-0">
+            <div className="relative overflow-hidden rounded-xl bg-white/5 transition group-hover:scale-105">
+                <AnimeImage src={anime.imagePath} alt={anime.name} className="h-60 w-full object-cover" />
+                <AnimeQuickPreview animeId={animeId} />
+                <label className="absolute left-2 top-2 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-black/80 px-2.5 py-1.5 text-[10px] font-semibold text-white backdrop-blur">
+                    <input type="checkbox" checked={selected} disabled={disabled} onChange={onToggle} className="accent-accent" />
+                    {selected ? "Selected" : "Add"}
+                </label>
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-linear-to-t from-black/70 to-transparent" />
+            </div>
+            <Link to="/anime/watch/$id" params={{id: String(animeId)}} className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-accent/80">
+                <PlayIcon className="size-3.5" /> Watch
+            </Link>
+            <div className="mt-2 flex min-h-8 items-start justify-between gap-2">
+                <h3 className="min-w-0 flex-1 line-clamp-2 text-sm text-foreground/90">{anime.name}</h3>
+                <Link to="/anime/community" search={{animeId: String(animeId), animeTitle: anime.name}} className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 px-2 py-1 text-[10px] text-foreground/70 transition hover:border-accent/50 hover:bg-accent/10 hover:text-accent">
+                    <MessageCircle className="size-3" /> Discuss
+                </Link>
+            </div>
+        </article>
     )
 }
