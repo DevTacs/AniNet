@@ -172,6 +172,22 @@ export const addCommunitySubReplyAsync = async (
 export const toggleCommunityReactionAsync = async (postId: string, emoji: string) =>
     (await api.post<{reactions: CommunityReaction[]}>(`/anime/community/${postId}/reactions`, {emoji})).data
 
+export type WatchHistoryEntry = {
+    _id: string
+    animeId: number
+    title: string
+    imagePath: string
+    episodeNumber: number | null
+    episodeSrc: string
+    watchedAt: string
+}
+
+export const getWatchHistoryAsync = async (): Promise<WatchHistoryEntry[]> =>
+    (await api.get("/anime/watch-history")).data
+
+export const saveWatchHistoryAsync = async (entry: Omit<WatchHistoryEntry, "_id" | "watchedAt">) =>
+    (await api.put("/anime/watch-history", entry)).data
+
 export const getInviteCodeAsync = async (): Promise<string> => {
     try {
         const {

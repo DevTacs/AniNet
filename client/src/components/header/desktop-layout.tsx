@@ -35,6 +35,7 @@ export default function DesktopLayout({
                 <>
                     <Navigation label="Bookmarks" path="/anime/bookmark" />
                     <Navigation label="Lists" path="/anime/lists" />
+                    <Navigation label="Watch History" path="/anime/history" />
                     <Button
                         onClick={() => setOpenCall(!openCall)}
                         className="text-sm bg-accent text-foreground hover:bg-accent/80 transition cursor-pointer">

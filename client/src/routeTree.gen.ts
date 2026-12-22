@@ -15,6 +15,7 @@ import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AnimeListsRouteImport } from './routes/anime/lists'
+import { Route as AnimeHistoryRouteImport } from './routes/anime/history'
 import { Route as AnimeCommunityRouteImport } from './routes/anime/community'
 import { Route as AnimeBrowseRouteImport } from './routes/anime/browse'
 import { Route as AnimeBookmarkRouteImport } from './routes/anime/bookmark'
@@ -51,6 +52,11 @@ const AnimeListsRoute = AnimeListsRouteImport.update({
   path: '/lists',
   getParentRoute: () => AnimeRouteRoute,
 } as any)
+const AnimeHistoryRoute = AnimeHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => AnimeRouteRoute,
+} as any)
 const AnimeCommunityRoute = AnimeCommunityRouteImport.update({
   id: '/community',
   path: '/community',
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/anime/bookmark': typeof AnimeBookmarkRoute
   '/anime/browse': typeof AnimeBrowseRoute
   '/anime/community': typeof AnimeCommunityRoute
+  '/anime/history': typeof AnimeHistoryRoute
   '/anime/lists': typeof AnimeListsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/anime/bookmark': typeof AnimeBookmarkRoute
   '/anime/browse': typeof AnimeBrowseRoute
   '/anime/community': typeof AnimeCommunityRoute
+  '/anime/history': typeof AnimeHistoryRoute
   '/anime/lists': typeof AnimeListsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/anime/bookmark': typeof AnimeBookmarkRoute
   '/anime/browse': typeof AnimeBrowseRoute
   '/anime/community': typeof AnimeCommunityRoute
+  '/anime/history': typeof AnimeHistoryRoute
   '/anime/lists': typeof AnimeListsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/anime/bookmark'
     | '/anime/browse'
     | '/anime/community'
+    | '/anime/history'
     | '/anime/lists'
     | '/auth/callback'
     | '/auth/login'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/anime/bookmark'
     | '/anime/browse'
     | '/anime/community'
+    | '/anime/history'
     | '/anime/lists'
     | '/auth/callback'
     | '/auth/login'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/anime/bookmark'
     | '/anime/browse'
     | '/anime/community'
+    | '/anime/history'
     | '/anime/lists'
     | '/auth/callback'
     | '/auth/login'
@@ -208,6 +220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnimeListsRouteImport
       parentRoute: typeof AnimeRouteRoute
     }
+    '/anime/history': {
+      id: '/anime/history'
+      path: '/history'
+      fullPath: '/anime/history'
+      preLoaderRoute: typeof AnimeHistoryRouteImport
+      parentRoute: typeof AnimeRouteRoute
+    }
     '/anime/community': {
       id: '/anime/community'
       path: '/community'
@@ -250,6 +269,7 @@ interface AnimeRouteRouteChildren {
   AnimeBookmarkRoute: typeof AnimeBookmarkRoute
   AnimeBrowseRoute: typeof AnimeBrowseRoute
   AnimeCommunityRoute: typeof AnimeCommunityRoute
+  AnimeHistoryRoute: typeof AnimeHistoryRoute
   AnimeListsRoute: typeof AnimeListsRoute
   AnimeSharedShareIdRoute: typeof AnimeSharedShareIdRoute
   AnimeWatchIdRoute: typeof AnimeWatchIdRoute
@@ -259,6 +279,7 @@ const AnimeRouteRouteChildren: AnimeRouteRouteChildren = {
   AnimeBookmarkRoute: AnimeBookmarkRoute,
   AnimeBrowseRoute: AnimeBrowseRoute,
   AnimeCommunityRoute: AnimeCommunityRoute,
+  AnimeHistoryRoute: AnimeHistoryRoute,
   AnimeListsRoute: AnimeListsRoute,
   AnimeSharedShareIdRoute: AnimeSharedShareIdRoute,
   AnimeWatchIdRoute: AnimeWatchIdRoute,

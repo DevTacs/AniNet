@@ -12,6 +12,7 @@ import {useAddBookmark} from "@/hooks/watch/add-bookmark.hook"
 import {useAnimeEpisodes} from "@/hooks/watch/anime-episodes"
 import {useAnime} from "@/hooks/watch/anime.hook"
 import {useCheckBookmark} from "@/hooks/watch/check-bookmark.hook"
+import {saveWatchHistoryAsync} from "@/services/anime.service"
 import {createFileRoute} from "@tanstack/react-router"
 import {Check, Radio} from "lucide-react"
 import {useEffect, useRef, useState} from "react"
@@ -109,6 +110,21 @@ function RouteComponent() {
         setSelectedEpisode(nowWatching.episodeSrc)
         setPlayerSyncAt(nowWatching.updatedAt)
     }, [followHost, nowWatching, id, currentSocketId, setSelectedEpisode])
+
+    useEffect(() => {
+        if (!authData || !data || !selectedEpisode) return
+        const episodeNumber =
+            episodes?.find((episode) => episode.src === selectedEpisode)?.ep ?? null
+        void saveWatchHistoryAsync({
+            animeId: Number(id),
+            title: data.name,
+            imagePath: data.imagePath,
+            episodeNumber,
+            episodeSrc: selectedEpisode,
+        }).catch(() => {
+            // Keep local playback working when history sync is unavailable.
+        })
+    }, [authData, data, episodes, id, selectedEpisode])
 
     const handleOnBookmarkClickAsync = async () => {
         try {
