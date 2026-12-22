@@ -6,6 +6,8 @@ import type {
 } from "@/components/watch-together/types"
 import {Button} from "@/components/ui/button"
 import {Input} from "@/components/ui/input"
+import {getAnimeByIdAsync} from "@/services/anime.service"
+import {useQuery} from "@tanstack/react-query"
 import {
     Crown,
     Mic,
@@ -50,6 +52,17 @@ export default function PartySidebar({
 }: PartySidebarProps) {
     const [draft, setDraft] = useState("")
     const endRef = useRef<HTMLDivElement | null>(null)
+    const {data: animeInfo} = useQuery({
+        queryKey: ["anime", "watch-progress", nowWatching?.animeId],
+        queryFn: () => getAnimeByIdAsync(Number(nowWatching?.animeId)),
+        enabled: Boolean(nowWatching?.animeId),
+        staleTime: 5 * 60 * 1000,
+        retry: false,
+    })
+    const episodeProgress =
+        nowWatching?.episodeNumber && animeInfo?.epCount
+            ? Math.min(100, (nowWatching.episodeNumber / animeInfo.epCount) * 100)
+            : null
 
     useEffect(() => {
         if (activeTab === "chat") {
@@ -102,6 +115,26 @@ export default function PartySidebar({
                                 ? ` • Ep ${nowWatching.episodeNumber}`
                                 : ""}
                         </p>
+                        {episodeProgress !== null && nowWatching && (
+                            <div className="mt-1.5 space-y-1">
+                                <div className="flex justify-between text-[10px] text-gray-400">
+                                    <span>Episode progress</span>
+                                    <span>{nowWatching.episodeNumber}/{animeInfo?.epCount}</span>
+                                </div>
+                                <div
+                                    role="progressbar"
+                                    aria-label={`${nowWatching.title} episode progress`}
+                                    aria-valuemin={0}
+                                    aria-valuemax={animeInfo?.epCount}
+                                    aria-valuenow={nowWatching.episodeNumber ?? 0}
+                                    className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                                    <div
+                                        className="h-full rounded-full bg-accent transition-[width]"
+                                        style={{width: `${episodeProgress}%`}}
+                                    />
+                                </div>
+                            </div>
+                        )}
                     </div>
                     <Button
                         type="button"
