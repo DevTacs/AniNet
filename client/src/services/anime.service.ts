@@ -178,6 +178,7 @@ export type WatchHistoryEntry = {
     title: string
     imagePath: string
     episodeNumber: number | null
+    totalEpisodes: number | null
     episodeSrc: string
     watchedAt: string
 }

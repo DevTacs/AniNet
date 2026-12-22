@@ -18,6 +18,7 @@ export const saveWatchHistoryAsync = async (req: Request, res: Response) => {
     const imagePath = typeof req.body?.imagePath === "string" ? req.body.imagePath.slice(0, 2000) : ""
     const episodeSrc = typeof req.body?.episodeSrc === "string" ? req.body.episodeSrc.trim() : ""
     const episodeNumber = Number(req.body?.episodeNumber)
+    const totalEpisodes = Number(req.body?.totalEpisodes)
 
     if (!Number.isInteger(animeId) || animeId <= 0 || !title || title.length > 160 || !episodeSrc || episodeSrc.length > 2000) {
         return res.status(400).json({message: "Invalid watch history entry."})
@@ -31,6 +32,7 @@ export const saveWatchHistoryAsync = async (req: Request, res: Response) => {
                 imagePath,
                 episodeSrc,
                 episodeNumber: Number.isInteger(episodeNumber) && episodeNumber > 0 ? episodeNumber : null,
+                totalEpisodes: Number.isInteger(totalEpisodes) && totalEpisodes > 0 ? totalEpisodes : null,
                 watchedAt: new Date(),
             },
             $setOnInsert: {user: user.id, animeId},

@@ -1,6 +1,6 @@
 import AnimeImage from "@/components/anime-image"
 import {Button} from "@/components/ui/button"
-import {getWatchHistoryAsync, type WatchHistoryEntry} from "@/services/anime.service"
+import {getAnimeByIdAsync, getWatchHistoryAsync, type WatchHistoryEntry} from "@/services/anime.service"
 import {createFileRoute, useNavigate} from "@tanstack/react-router"
 import {useQuery} from "@tanstack/react-query"
 import {Play, RotateCcw} from "lucide-react"
@@ -36,24 +36,66 @@ function WatchHistoryPage() {
             ) : data.length ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {data.map((entry) => (
-                        <article key={entry._id} className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                            <AnimeImage src={entry.imagePath} alt={entry.title} className="h-28 w-20 shrink-0 rounded-lg object-cover" />
-                            <div className="flex min-w-0 flex-1 flex-col items-start">
-                                <h2 className="line-clamp-2 font-semibold">{entry.title}</h2>
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                    {entry.episodeNumber ? `Episode ${entry.episodeNumber}` : "Episode saved"}
-                                </p>
-                                <p className="mt-1 text-xs text-muted-foreground">{new Date(entry.watchedAt).toLocaleDateString()}</p>
-                                <Button size="sm" className="mt-auto" onClick={() => resume(entry)}>
-                                    {entry.episodeNumber ? <Play /> : <RotateCcw />} Continue watching
-                                </Button>
-                            </div>
-                        </article>
+                        <WatchHistoryCard key={entry._id} entry={entry} onResume={() => resume(entry)} />
                     ))}
                 </div>
             ) : (
                 <p className="rounded-xl border border-white/10 p-5 text-sm text-muted-foreground">Your watch history will appear here after you start an episode.</p>
             )}
         </main>
+    )
+}
+
+function WatchHistoryCard({
+    entry,
+    onResume,
+}: {
+    entry: WatchHistoryEntry
+    onResume: () => void
+}) {
+    const {data: animeInfo} = useQuery({
+        queryKey: ["anime", "history-progress", entry.animeId],
+        queryFn: () => getAnimeByIdAsync(entry.animeId),
+        enabled: !entry.totalEpisodes,
+        staleTime: 30 * 60 * 1000,
+        retry: false,
+    })
+    const totalEpisodes = entry.totalEpisodes ?? animeInfo?.epCount ?? null
+    const episodeProgress = entry.episodeNumber && totalEpisodes
+        ? Math.min(100, (entry.episodeNumber / totalEpisodes) * 100)
+        : null
+
+    return (
+        <article className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+            <AnimeImage src={entry.imagePath} alt={entry.title} className="h-28 w-20 shrink-0 rounded-lg object-cover" />
+            <div className="flex min-w-0 flex-1 flex-col items-start">
+                <h2 className="line-clamp-2 font-semibold">{entry.title}</h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                    {entry.episodeNumber ? `Episode ${entry.episodeNumber}` : "Episode saved"}
+                    {totalEpisodes ? ` of ${totalEpisodes}` : ""}
+                </p>
+                {episodeProgress !== null && (
+                    <div className="mt-2 w-full space-y-1">
+                        <div className="flex justify-between text-[10px] text-muted-foreground">
+                            <span>Episode progress</span>
+                            <span>{Math.round(episodeProgress)}%</span>
+                        </div>
+                        <div
+                            role="progressbar"
+                            aria-label={`${entry.title} episode progress`}
+                            aria-valuemin={0}
+                            aria-valuemax={totalEpisodes ?? 100}
+                            aria-valuenow={entry.episodeNumber ?? 0}
+                            className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                            <div className="h-full rounded-full bg-accent" style={{width: `${episodeProgress}%`}} />
+                        </div>
+                    </div>
+                )}
+                <p className="mt-1 text-xs text-muted-foreground">{new Date(entry.watchedAt).toLocaleDateString()}</p>
+                <Button size="sm" className="mt-auto" onClick={onResume}>
+                    {entry.episodeNumber ? <Play /> : <RotateCcw />} Continue watching
+                </Button>
+            </div>
+        </article>
     )
 }

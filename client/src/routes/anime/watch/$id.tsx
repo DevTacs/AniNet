@@ -120,6 +120,7 @@ function RouteComponent() {
             title: data.name,
             imagePath: data.imagePath,
             episodeNumber,
+            totalEpisodes: data.epCount,
             episodeSrc: selectedEpisode,
         }).catch(() => {
             // Keep local playback working when history sync is unavailable.
