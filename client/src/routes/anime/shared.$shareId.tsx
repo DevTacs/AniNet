@@ -25,7 +25,7 @@ function SharedListPage() {
                 <p className="mt-2 text-sm text-muted-foreground">{data.anime.length} anime</p>
             </header>
             {data.anime.length ? (
-                <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-7">
+                <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
                     {data.anime.map((anime) => (
                         <article key={anime.animeId} className="group min-w-0">
                             <div className="relative overflow-hidden rounded-xl bg-white/5 transition group-hover:scale-105">
@@ -42,7 +42,6 @@ function SharedListPage() {
                             <div className="mt-2 flex min-h-8 items-start justify-between gap-2">
                                 <div className="min-w-0 flex-1">
                                     <h2 className="line-clamp-2 text-sm text-foreground/90">{anime.name}</h2>
-                                    <p className="mt-1 line-clamp-1 text-[10px] text-muted-foreground">From {data.title}</p>
                                 </div>
                                 <Link to="/anime/community" search={{animeId: String(anime.animeId), animeTitle: anime.name}} className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/10 px-2 py-1 text-[10px] text-foreground/70 transition hover:border-accent/50 hover:bg-accent/10 hover:text-accent">
                                     <MessageCircle className="size-3" /> Discuss
