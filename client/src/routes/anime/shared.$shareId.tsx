@@ -25,7 +25,7 @@ function SharedListPage() {
                 <p className="mt-2 text-sm text-muted-foreground">{data.anime.length} anime</p>
             </header>
             {data.anime.length ? (
-                <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-7">
                     {data.anime.map((anime) => (
                         <article key={anime.animeId} className="group min-w-0">
                             <div className="relative overflow-hidden rounded-xl bg-white/5 transition group-hover:scale-105">
