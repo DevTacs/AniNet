@@ -3,7 +3,44 @@
 @theme inline {
     --color-background: #0b0f19;
     --color-foreground: #e5e7eb;
-    --color-accent: #e50914;
+    --color-accent: var(--theme-accent, #e50914);
+}
+
+:root {
+    --theme-accent: #e50914;
+    color-scheme: dark;
+}
+
+:root[data-seasonal-theme="christmas"] {
+    --theme-accent: #22c55e;
+}
+
+body {
+    min-height: 100vh;
+    background-color: #0b0f19;
+    isolation: isolate;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: transparent;
+    transition: background 500ms ease;
+}
+
+:root[data-seasonal-theme="christmas"] body::before {
+    background:
+        radial-gradient(ellipse at 8% 0%, rgb(34 197 94 / 9%), transparent 34%),
+        radial-gradient(ellipse at 94% 10%, rgb(220 38 38 / 9%), transparent 32%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before {
+        transition: none;
+    }
 }
 
 @keyframes reaction-float {
