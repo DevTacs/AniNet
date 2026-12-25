@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme inline {
-    --color-background: var(--theme-surface, rgb(11 15 25 / 70%));
+    --color-background: var(--theme-surface, rgb(11 15 25 / 60%));
     --color-foreground: #e5e7eb;
     --color-accent: var(--theme-accent, #e50914);
 }
 
 :root {
     --theme-accent: #e50914;
-    --theme-surface: rgb(11 15 25 / 70%);
+    --theme-surface: rgb(11 15 25 / 60%);
     --theme-bg-a: #0b0f19;
     --theme-bg-b: #101827;
     --theme-glow-a: rgb(0 0 0 / 0%);
@@ -18,82 +18,82 @@
 
 :root[data-seasonal-theme="new-year"] {
     --theme-accent: #f1c779;
-    --theme-bg-a: #10172a;
-    --theme-bg-b: #202034;
-    --theme-glow-a: rgb(241 199 121 / 12%);
-    --theme-glow-b: rgb(116 143 203 / 10%);
+    --theme-bg-a: #111d36;
+    --theme-bg-b: #29203d;
+    --theme-glow-a: rgb(241 199 121 / 21%);
+    --theme-glow-b: rgb(116 143 203 / 16%);
 }
 
 :root[data-seasonal-theme="lunar-new-year"] {
     --theme-accent: #e45a54;
-    --theme-bg-a: #230d18;
-    --theme-bg-b: #17101c;
-    --theme-glow-a: rgb(199 50 58 / 16%);
-    --theme-glow-b: rgb(223 171 76 / 8%);
+    --theme-bg-a: #30101d;
+    --theme-bg-b: #211322;
+    --theme-glow-a: rgb(199 50 58 / 24%);
+    --theme-glow-b: rgb(223 171 76 / 15%);
 }
 
 :root[data-seasonal-theme="valentines"] {
     --theme-accent: #df7196;
-    --theme-bg-a: #21101f;
-    --theme-bg-b: #121426;
-    --theme-glow-a: rgb(209 78 128 / 14%);
-    --theme-glow-b: rgb(120 80 130 / 9%);
+    --theme-bg-a: #30152b;
+    --theme-bg-b: #191831;
+    --theme-glow-a: rgb(209 78 128 / 22%);
+    --theme-glow-b: rgb(120 80 130 / 15%);
 }
 
 :root[data-seasonal-theme="ramadan"] {
     --theme-accent: #a99ae5;
-    --theme-bg-a: #10152f;
-    --theme-bg-b: #1a142b;
-    --theme-glow-a: rgb(107 103 188 / 15%);
-    --theme-glow-b: rgb(209 174 99 / 8%);
+    --theme-bg-a: #141b3c;
+    --theme-bg-b: #241936;
+    --theme-glow-a: rgb(107 103 188 / 23%);
+    --theme-glow-b: rgb(209 174 99 / 15%);
 }
 
 :root[data-seasonal-theme="eid"] {
     --theme-accent: #6fc4ad;
-    --theme-bg-a: #0d2225;
-    --theme-bg-b: #121c2b;
-    --theme-glow-a: rgb(70 161 142 / 14%);
-    --theme-glow-b: rgb(211 187 112 / 9%);
+    --theme-bg-a: #103033;
+    --theme-bg-b: #17273a;
+    --theme-glow-a: rgb(70 161 142 / 22%);
+    --theme-glow-b: rgb(211 187 112 / 16%);
 }
 
 :root[data-seasonal-theme="easter"] {
     --theme-accent: #bd9bdd;
-    --theme-bg-a: #1d1426;
-    --theme-bg-b: #131b2a;
-    --theme-glow-a: rgb(169 125 198 / 12%);
-    --theme-glow-b: rgb(218 190 124 / 8%);
+    --theme-bg-a: #291b35;
+    --theme-bg-b: #18233a;
+    --theme-glow-a: rgb(169 125 198 / 20%);
+    --theme-glow-b: rgb(218 190 124 / 14%);
 }
 
 :root[data-seasonal-theme="earth-day"] {
     --theme-accent: #67ba91;
-    --theme-bg-a: #0d211d;
-    --theme-bg-b: #101a25;
-    --theme-glow-a: rgb(75 157 119 / 13%);
-    --theme-glow-b: rgb(83 143 179 / 8%);
+    --theme-bg-a: #103027;
+    --theme-bg-b: #14263a;
+    --theme-glow-a: rgb(75 157 119 / 20%);
+    --theme-glow-b: rgb(83 143 179 / 14%);
 }
 
 :root[data-seasonal-theme="pride"] {
     --theme-accent: #bd8fc9;
-    --theme-bg-a: #1a1222;
-    --theme-bg-b: #101a2b;
-    --theme-glow-a: rgb(171 105 158 / 12%);
-    --theme-glow-b: rgb(78 123 182 / 9%);
+    --theme-bg-a: #2b1730;
+    --theme-bg-b: #172744;
+    --theme-glow-a: rgb(171 105 158 / 20%);
+    --theme-glow-b: rgb(78 123 182 / 15%);
 }
 
 :root[data-seasonal-theme="halloween"] {
     --theme-accent: #e49a64;
-    --theme-bg-a: #1b1021;
-    --theme-bg-b: #111421;
-    --theme-glow-a: rgb(191 93 54 / 14%);
-    --theme-glow-b: rgb(105 74 141 / 10%);
+    --theme-bg-a: #2c1425;
+    --theme-bg-b: #19182d;
+    --theme-glow-a: rgb(191 93 54 / 21%);
+    --theme-glow-b: rgb(105 74 141 / 16%);
 }
 
 :root[data-seasonal-theme="christmas"] {
     --theme-accent: #68b991;
-    --theme-bg-a: #0a1c19;
-    --theme-bg-b: #101b29;
-    --theme-glow-a: rgb(34 121 88 / 15%);
-    --theme-glow-b: rgb(179 75 71 / 9%);
+    --theme-bg-a: #0e2b21;
+    --theme-bg-b: #14253a;
+    --theme-glow-a: rgb(34 121 88 / 22%);
+    --theme-glow-b: rgb(179 75 71 / 16%);
 }
 
 body {
@@ -133,17 +133,35 @@ body::before {
 
 .seasonal-logo__badge {
     position: absolute;
-    top: -0.28rem;
-    right: -0.42rem;
-    display: grid;
-    width: 1.35rem;
-    height: 1.35rem;
-    place-items: center;
+    top: -0.35rem;
+    right: -5.4rem;
+    display: inline-flex;
+    min-height: 1.45rem;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 0.55rem;
     border: 1px solid color-mix(in srgb, var(--theme-accent) 70%, white);
     border-radius: 50%;
     background: #101521;
     color: var(--theme-accent);
+    font-size: 0.53rem;
+    font-weight: 700;
+    letter-spacing: 0.075em;
+    white-space: nowrap;
     box-shadow: 0 0.25rem 0.8rem rgb(0 0 0 / 35%);
+}
+
+@media (max-width: 380px) {
+    .seasonal-logo__badge > span {
+        display: none;
+    }
+
+    .seasonal-logo__badge {
+        right: -1.7rem;
+        width: 1.45rem;
+        justify-content: center;
+        padding: 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

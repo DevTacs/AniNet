@@ -315,7 +315,7 @@ export default function SeasonalScene({theme}: {theme: SeasonalTheme}) {
 
         const decoration = createSeasonalObject(theme, palettes[theme])
         scene.add(decoration)
-        const snowCount = theme === "christmas" ? 220 : 0
+        const snowCount = theme === "christmas" ? 320 : 0
         const snowPositions = new Float32Array(snowCount * 3)
         const snowSpeeds = new Float32Array(snowCount)
         for (let index = 0; index < snowCount; index++) {
@@ -328,7 +328,7 @@ export default function SeasonalScene({theme}: {theme: SeasonalTheme}) {
         if (snowCount) {
             const geometry = new THREE.BufferGeometry()
             geometry.setAttribute("position", new THREE.BufferAttribute(snowPositions, 3))
-            const points = new THREE.PointsMaterial({color: 0xf4f7ff, size: 0.055, transparent: true, opacity: 0.8, depthWrite: false})
+            const points = new THREE.PointsMaterial({color: 0xf4f7ff, size: 0.065, transparent: true, opacity: 0.9, depthWrite: false})
             snow = new THREE.Points(geometry, points)
             scene.add(snow)
         }
@@ -342,9 +342,9 @@ export default function SeasonalScene({theme}: {theme: SeasonalTheme}) {
             camera.updateProjectionMatrix()
             const viewHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
             const viewWidth = viewHeight * camera.aspect
-            decoration.position.set(camera.aspect < 0.8 ? 0 : viewWidth * 0.29, -viewHeight * 0.2, 0)
+            decoration.position.set(camera.aspect < 0.8 ? 0 : viewWidth * 0.27, -viewHeight * 0.14, 0)
             decorationBaseY = decoration.position.y
-            decoration.scale.setScalar(camera.aspect < 0.8 ? 0.72 : 1)
+            decoration.scale.setScalar(camera.aspect < 0.8 ? 0.86 : 1.18)
         }
         resize()
         window.addEventListener("resize", resize)

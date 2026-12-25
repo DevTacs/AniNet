@@ -104,9 +104,39 @@ function updateFavicon(theme: SeasonalTheme) {
     link.href = `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
+const themeTitles: Record<SeasonalTheme, string> = {
+    default: "AniNet",
+    "new-year": "AniNet | New Year",
+    "lunar-new-year": "AniNet | Lunar New Year",
+    valentines: "AniNet | Valentine's Day",
+    ramadan: "AniNet | Ramadan",
+    eid: "AniNet | Eid",
+    easter: "AniNet | Easter",
+    "earth-day": "AniNet | Earth Day",
+    pride: "AniNet | Pride Month",
+    halloween: "AniNet | Halloween",
+    christmas: "AniNet | Christmas",
+}
+
+const themeChromeColors: Record<SeasonalTheme, string> = {
+    default: "#0b0f19",
+    "new-year": "#111d36",
+    "lunar-new-year": "#30101d",
+    valentines: "#30152b",
+    ramadan: "#141b3c",
+    eid: "#103033",
+    easter: "#291b35",
+    "earth-day": "#103027",
+    pride: "#2b1730",
+    halloween: "#2c1425",
+    christmas: "#0e2b21",
+}
+
 function applySeasonalTheme() {
     const theme = getSeasonalTheme(new Date())
     document.documentElement.dataset.seasonalTheme = theme
+    document.title = themeTitles[theme]
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", themeChromeColors[theme])
     updateFavicon(theme)
     return theme
 }
