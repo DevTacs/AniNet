@@ -296,6 +296,64 @@ body::before {
     animation: seasonal-twinkle 2.3s ease-in-out -0.7s infinite;
 }
 
+.seasonal-event-banner__particles {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.seasonal-event-banner__particle {
+    position: absolute;
+    width: clamp(0.8rem, 1.6vw, 1.35rem);
+    height: clamp(0.8rem, 1.6vw, 1.35rem);
+    color: color-mix(in srgb, var(--theme-accent) 72%, white);
+    filter: drop-shadow(0 0 0.45rem color-mix(in srgb, var(--theme-accent) 42%, transparent));
+    opacity: 0;
+}
+
+.seasonal-event-banner[data-event="new-year"] .seasonal-event-banner__particle {
+    animation: seasonal-firework 2.2s ease-out var(--particle-delay) infinite;
+}
+
+.seasonal-event-banner[data-event="lunar-new-year"] .seasonal-event-banner__particle {
+    animation: seasonal-lantern-sway 3s ease-in-out var(--particle-delay) infinite;
+}
+
+.seasonal-event-banner[data-event="valentines"] .seasonal-event-banner__particle {
+    animation: seasonal-heart-drift 3.8s ease-in-out var(--particle-delay) infinite;
+}
+
+.seasonal-event-banner[data-event="ramadan"] .seasonal-event-banner__particle {
+    animation: seasonal-moon-orbit 4s ease-in-out var(--particle-delay) infinite;
+}
+
+.seasonal-event-banner[data-event="eid"] .seasonal-event-banner__particle {
+    animation: seasonal-eid-glimmer 2s ease-in-out var(--particle-delay) infinite;
+}
+
+.seasonal-event-banner[data-event="easter"] .seasonal-event-banner__particle {
+    animation: seasonal-easter-hop 2.8s ease-in-out var(--particle-delay) infinite;
+}
+
+.seasonal-event-banner[data-event="earth-day"] .seasonal-event-banner__particle {
+    animation: seasonal-leaf-drift 4.4s ease-in-out var(--particle-delay) infinite;
+}
+
+.seasonal-event-banner[data-event="pride"] .seasonal-event-banner__particle {
+    animation: seasonal-rainbow-wave 3.2s ease-in-out var(--particle-delay) infinite;
+}
+
+.seasonal-event-banner[data-event="halloween"] .seasonal-event-banner__particle {
+    animation: seasonal-ghost-drift 3.5s ease-in-out var(--particle-delay) infinite;
+}
+
+.seasonal-event-banner[data-event="christmas"] .seasonal-event-banner__particle {
+    color: #fff;
+    animation: seasonal-snowfall 4.6s linear var(--particle-delay) infinite;
+}
+
 :root[data-seasonal-theme="christmas"] .seasonal-event-banner::after {
     position: absolute;
     z-index: 0;
@@ -339,6 +397,59 @@ body::before {
 @keyframes seasonal-banner-snow {
     from { background-position: 0 0, 60px -40px, 120px -90px; }
     to { background-position: 0 280px, 60px 240px, 120px 190px; }
+}
+
+@keyframes seasonal-firework {
+    0% { opacity: 0; transform: scale(0.15) rotate(-35deg); }
+    18%, 58% { opacity: 0.95; }
+    100% { opacity: 0; transform: scale(1.55) rotate(75deg); }
+}
+
+@keyframes seasonal-lantern-sway {
+    0%, 100% { opacity: 0.38; transform: translateY(-0.35rem) rotate(-10deg); }
+    50% { opacity: 0.95; transform: translateY(0.4rem) rotate(10deg); }
+}
+
+@keyframes seasonal-heart-drift {
+    0% { opacity: 0; transform: translateY(1.2rem) rotate(-12deg) scale(0.75); }
+    22%, 75% { opacity: 0.9; }
+    100% { opacity: 0; transform: translateY(-1.5rem) rotate(15deg) scale(1.12); }
+}
+
+@keyframes seasonal-moon-orbit {
+    0%, 100% { opacity: 0.45; transform: translate(0.3rem, 0.3rem) rotate(-12deg); }
+    50% { opacity: 0.95; transform: translate(-0.35rem, -0.25rem) rotate(12deg); }
+}
+
+@keyframes seasonal-eid-glimmer {
+    0%, 100% { opacity: 0.3; transform: scale(0.65) rotate(0); }
+    45% { opacity: 1; transform: scale(1.3) rotate(45deg); }
+}
+
+@keyframes seasonal-easter-hop {
+    0%, 100% { opacity: 0.45; transform: translateY(0) rotate(-8deg); }
+    50% { opacity: 1; transform: translateY(-0.65rem) rotate(8deg); }
+}
+
+@keyframes seasonal-leaf-drift {
+    0%, 100% { opacity: 0.45; transform: translate(-0.3rem, 0.2rem) rotate(-18deg); }
+    50% { opacity: 0.95; transform: translate(0.35rem, -0.3rem) rotate(20deg); }
+}
+
+@keyframes seasonal-rainbow-wave {
+    0%, 100% { opacity: 0.38; transform: translateX(-0.5rem) scale(0.85); }
+    50% { opacity: 1; transform: translateX(0.5rem) scale(1.1); }
+}
+
+@keyframes seasonal-ghost-drift {
+    0%, 100% { opacity: 0.35; transform: translate(-0.25rem, 0.35rem) rotate(-8deg); }
+    50% { opacity: 0.95; transform: translate(0.3rem, -0.35rem) rotate(8deg); }
+}
+
+@keyframes seasonal-snowfall {
+    0% { opacity: 0; transform: translate3d(-0.4rem, -1.4rem, 0) rotate(0); }
+    15%, 75% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate3d(0.7rem, 14rem, 0) rotate(220deg); }
 }
 
 :root[data-seasonal-theme]:not([data-seasonal-theme="default"]) header {
@@ -387,6 +498,7 @@ body::before {
     .seasonal-event-banner__art-orbit--inner,
     .seasonal-event-banner__art-icon,
     .seasonal-event-banner__spark,
+    .seasonal-event-banner__particle,
     .seasonal-event-banner::after {
         transition: none;
         animation: none;
