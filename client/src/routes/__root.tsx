@@ -1,4 +1,4 @@
-import {useEffect} from "react"
+import {useEffect, useState, type CSSProperties} from "react"
 import {Outlet, createRootRoute} from "@tanstack/react-router"
 
 type SeasonalTheme = "new-year" | "lunar-new-year" | "valentines" | "ramadan" | "eid" | "easter" | "earth-day" | "pride" | "halloween" | "christmas" | "default"
@@ -107,18 +107,60 @@ function applySeasonalTheme() {
     const theme = getSeasonalTheme(new Date())
     document.documentElement.dataset.seasonalTheme = theme
     updateFavicon(theme)
+    return theme
+}
+
+const eventGraphics: Record<Exclude<SeasonalTheme, "default">, {hero: string; particles: string[]}> = {
+    "new-year": {hero: "🎆", particles: ["✨", "🎇", "🥂"]},
+    "lunar-new-year": {hero: "🏮", particles: ["🧧", "✨", "🎊"]},
+    valentines: {hero: "💝", particles: ["💖", "💕", "💗"]},
+    ramadan: {hero: "🌙", particles: ["⭐", "🏮", "✨"]},
+    eid: {hero: "🌙", particles: ["✨", "🎉", "⭐"]},
+    easter: {hero: "🐣", particles: ["🥚", "🌷", "🐰"]},
+    "earth-day": {hero: "🌎", particles: ["🌱", "🍃", "🌿"]},
+    pride: {hero: "🌈", particles: ["🏳️‍🌈", "✨", "💜"]},
+    halloween: {hero: "🎃", particles: ["🦇", "👻", "✨"]},
+    christmas: {hero: "🎅", particles: ["❄", "❅", "❆"]},
+}
+
+const particlePositions = [8, 19, 31, 43, 57, 68, 79, 91, 14, 37, 63, 86]
+
+function SeasonalEffects({theme}: {theme: SeasonalTheme}) {
+    if (theme === "default") return null
+
+    const graphics = eventGraphics[theme]
+    return (
+        <div className="seasonal-effects" data-event={theme} aria-hidden="true">
+            <span className="seasonal-effects__hero">{graphics.hero}</span>
+            {particlePositions.map((left, index) => {
+                const style = {
+                    "--particle-left": `${left}%`,
+                    "--particle-delay": `${(index % 6) * -1.7}s`,
+                    "--particle-duration": `${9 + (index % 5) * 2}s`,
+                    "--particle-size": `${1 + (index % 3) * 0.35}rem`,
+                } as CSSProperties
+                return (
+                    <span className="seasonal-effects__particle" style={style} key={`${theme}-${index}`}>
+                        {graphics.particles[index % graphics.particles.length]}
+                    </span>
+                )
+            })}
+        </div>
+    )
 }
 
 export const Route = createRootRoute({
     component: RootComponent,
 })
 function RootComponent() {
+    const [theme, setTheme] = useState<SeasonalTheme>(() => getSeasonalTheme(new Date()))
+
     useEffect(() => {
-        applySeasonalTheme()
+        setTheme(applySeasonalTheme())
 
         // Recheck after each local midnight so an open tab changes theme on the event boundary.
         const updateAtMidnight = () => {
-            applySeasonalTheme()
+            setTheme(applySeasonalTheme())
             const now = new Date()
             const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
             return window.setTimeout(updateAtMidnight, nextMidnight.getTime() - now.getTime())
@@ -139,5 +181,8 @@ function RootComponent() {
         }
     }, [])
 
-    return <Outlet />
+    return <>
+        <SeasonalEffects theme={theme} />
+        <Outlet />
+    </>
 }
