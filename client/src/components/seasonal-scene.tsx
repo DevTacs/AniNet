@@ -389,6 +389,32 @@ export default function SeasonalScene({theme}: {theme: SeasonalTheme}) {
         const seasonalObject = createSeasonalObject(theme, palettes[theme])
         const decoration = seasonalObject.group
         scene.add(decoration)
+        const ambientCount = theme === "christmas" ? 90 : 150
+        const ambientPositions = new Float32Array(ambientCount * 3)
+        const ambientColors = new Float32Array(ambientCount * 3)
+        const ambientSpeeds = new Float32Array(ambientCount)
+        const ambientPhases = new Float32Array(ambientCount)
+        const ambientColorSet = [palettes[theme].primary, palettes[theme].secondary, palettes[theme].highlight]
+        for (let index = 0; index < ambientCount; index++) {
+            const color = new THREE.Color(ambientColorSet[index % ambientColorSet.length])
+            ambientColors[index * 3] = color.r
+            ambientColors[index * 3 + 1] = color.g
+            ambientColors[index * 3 + 2] = color.b
+            ambientSpeeds[index] = 0.0015 + Math.random() * 0.003
+            ambientPhases[index] = Math.random() * Math.PI * 2
+        }
+        const ambientGeometry = new THREE.BufferGeometry()
+        ambientGeometry.setAttribute("position", new THREE.BufferAttribute(ambientPositions, 3))
+        ambientGeometry.setAttribute("color", new THREE.BufferAttribute(ambientColors, 3))
+        const ambientMaterial = new THREE.PointsMaterial({
+            size: 0.075,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.48,
+            depthWrite: false,
+        })
+        const ambientParticles = new THREE.Points(ambientGeometry, ambientMaterial)
+        scene.add(ambientParticles)
         const snowCount = theme === "christmas" ? 320 : 0
         const snowPositions = new Float32Array(snowCount * 3)
         const snowSpeeds = new Float32Array(snowCount)
@@ -408,6 +434,7 @@ export default function SeasonalScene({theme}: {theme: SeasonalTheme}) {
         }
 
         let decorationBaseY = 0
+        let ambientViewHeight = 0
         const resize = () => {
             const width = window.innerWidth
             const height = window.innerHeight
@@ -416,6 +443,13 @@ export default function SeasonalScene({theme}: {theme: SeasonalTheme}) {
             camera.updateProjectionMatrix()
             const viewHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
             const viewWidth = viewHeight * camera.aspect
+            ambientViewHeight = viewHeight
+            for (let index = 0; index < ambientCount; index++) {
+                ambientPositions[index * 3] = (Math.random() - 0.5) * viewWidth
+                ambientPositions[index * 3 + 1] = (Math.random() - 0.5) * viewHeight
+                ambientPositions[index * 3 + 2] = -3 + Math.random() * 2
+            }
+            ;(ambientGeometry.attributes.position as THREE.BufferAttribute).needsUpdate = true
             decoration.position.set(camera.aspect < 0.8 ? 0 : viewWidth * 0.27, -viewHeight * 0.14, 0)
             decorationBaseY = decoration.position.y
             decoration.scale.setScalar(camera.aspect < 0.8 ? 0.86 : 1.18)
@@ -432,6 +466,17 @@ export default function SeasonalScene({theme}: {theme: SeasonalTheme}) {
                 decoration.rotation.z = Math.sin(frame * 0.28) * 0.018
                 decoration.position.y = decorationBaseY + Math.sin(frame * 0.6) * 0.05
                 seasonalObject.animate(frame)
+                const ambientAttribute = ambientGeometry.attributes.position as THREE.BufferAttribute
+                for (let index = 0; index < ambientCount; index++) {
+                    const yIndex = index * 3 + 1
+                    ambientPositions[yIndex] -= ambientSpeeds[index]
+                    ambientPositions[index * 3] += Math.sin(frame * 0.5 + ambientPhases[index]) * 0.0015
+                    if (ambientPositions[yIndex] < -ambientViewHeight / 2) {
+                        ambientPositions[yIndex] = ambientViewHeight / 2
+                    }
+                }
+                ambientAttribute.needsUpdate = true
+                ambientMaterial.opacity = 0.38 + Math.sin(frame * 1.5) * 0.08
                 if (snow) {
                     const positions = snow.geometry.attributes.position as THREE.BufferAttribute
                     for (let index = 0; index < snowCount; index++) {
