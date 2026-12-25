@@ -1,5 +1,6 @@
 import DesktopLayout from "@/components/header/desktop-layout"
 import MobileLayout from "@/components/header/mobile-layout"
+import SeasonalLogo from "@/components/header/seasonal-logo"
 import WatchPartyPanel from "@/components/watch-together/video-call"
 import {
     clearRoomParamFromUrl,
@@ -114,7 +115,7 @@ function RootComponent() {
         <WatchTogetherProvider value={contextValue}>
             <header className="bg-background border-b border-white/10 backdrop-blur">
                 <div className="flex items-center justify-between px-4 md:px-20 py-4">
-                    <img src="/aninet-logo.svg" alt="AniNet" className="h-10 w-auto" />
+                    <SeasonalLogo />
                     <DesktopLayout
                         data={data}
                         handleOnLoginClick={handleOnLoginClick}

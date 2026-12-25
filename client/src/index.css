@@ -122,6 +122,41 @@ body::after {
     }
 }
 
+.seasonal-logo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.seasonal-logo::after {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.45rem;
+    display: grid;
+    width: 1.45rem;
+    height: 1.45rem;
+    place-items: center;
+    border: 1px solid var(--theme-accent);
+    border-radius: 9999px;
+    background: #0b0f19;
+    content: "";
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+    font-size: 0.82rem;
+    line-height: 1;
+    box-shadow: 0 0 0.75rem color-mix(in srgb, var(--theme-accent) 35%, transparent);
+}
+
+:root[data-seasonal-theme="new-year"] .seasonal-logo::after { content: "🎆"; }
+:root[data-seasonal-theme="lunar-new-year"] .seasonal-logo::after { content: "🏮"; }
+:root[data-seasonal-theme="valentines"] .seasonal-logo::after { content: "💝"; }
+:root[data-seasonal-theme="ramadan"] .seasonal-logo::after { content: "🌙"; }
+:root[data-seasonal-theme="eid"] .seasonal-logo::after { content: "✨"; }
+:root[data-seasonal-theme="easter"] .seasonal-logo::after { content: "🐣"; }
+:root[data-seasonal-theme="earth-day"] .seasonal-logo::after { content: "🌎"; }
+:root[data-seasonal-theme="pride"] .seasonal-logo::after { content: "🌈"; }
+:root[data-seasonal-theme="halloween"] .seasonal-logo::after { content: "🎃"; }
+:root[data-seasonal-theme="christmas"] .seasonal-logo::after { content: "🎄"; }
+
 @keyframes reaction-float {
     0% {
         opacity: 0;

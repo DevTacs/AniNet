@@ -62,8 +62,51 @@ function getSeasonalTheme(date: Date): SeasonalTheme {
     return "default"
 }
 
+const faviconMarks: Record<Exclude<SeasonalTheme, "default">, string> = {
+    "new-year": '<path d="M48 31v5m0 16v5m-12-13h5m14 0h5M39.5 32.5l3.5 3.5m10 10 3.5 3.5m0-17-3.5 3.5m-10 10-3.5 3.5" stroke="{accent}" stroke-width="2.5" stroke-linecap="round"/>',
+    "lunar-new-year": '<path d="M42 37h12v15H42zM40 37l8-5 8 5m-8 15v5m-5-11h10" fill="none" stroke="{accent}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>',
+    valentines: '<path d="M48 55 38 45c-6-7 4-15 10-8 6-7 16 1 10 8L48 55Z" fill="{accent}"/>',
+    ramadan: '<path d="M53 33a14 14 0 1 0 9 23 16 16 0 0 1-9-23Z" fill="{accent}"/>',
+    eid: '<path d="m48 32 3.5 10.5L62 46l-10.5 3.5L48 60l-3.5-10.5L34 46l10.5-3.5L48 32Z" fill="{accent}"/>',
+    easter: '<ellipse cx="48" cy="45" rx="9" ry="13" fill="none" stroke="{accent}" stroke-width="3"/><path d="M40 42h16m-15 7h14" stroke="{accent}" stroke-width="2.5"/>',
+    "earth-day": '<circle cx="48" cy="46" r="13" fill="none" stroke="{accent}" stroke-width="3"/><path d="M38 39c5-3 7 1 10 0s5-4 9-2m-16 9c3 0 5 2 6 5s4 5 7 6" fill="none" stroke="{accent}" stroke-width="2.5" stroke-linecap="round"/>',
+    pride: '<path d="M37 51a11 11 0 0 1 22 0M41 51a7 7 0 0 1 14 0M45 51a3 3 0 0 1 6 0" fill="none" stroke="{accent}" stroke-width="2.5"/>',
+    halloween: '<path d="M48 37c-8 0-12 6-12 13 0 7 5 10 12 10s12-3 12-10c0-7-4-13-12-13Zm0 0v-5h7" fill="none" stroke="{accent}" stroke-width="2.5" stroke-linejoin="round"/><path d="m41 48 4 2-4 2m14-4-4 2 4 2" fill="{accent}"/>',
+    christmas: '<path d="m48 32-8 12h5l-8 11h22l-8-11h5L48 32Zm-2 25h4v4h-4z" fill="{accent}"/>',
+}
+
+const themeAccents: Record<Exclude<SeasonalTheme, "default">, string> = {
+    "new-year": "#fbbf24",
+    "lunar-new-year": "#ef4444",
+    valentines: "#ec4899",
+    ramadan: "#a78bfa",
+    eid: "#2dd4bf",
+    easter: "#c084fc",
+    "earth-day": "#4ade80",
+    pride: "#c084fc",
+    halloween: "#fb923c",
+    christmas: "#22c55e",
+}
+
+function updateFavicon(theme: SeasonalTheme) {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    if (!link) return
+
+    if (theme === "default") {
+        link.href = "/favicon.svg"
+        return
+    }
+
+    const accent = themeAccents[theme]
+    const mark = faviconMarks[theme].replace(/\{accent\}/g, accent)
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0B0F19"/><path d="M10 49 26 15c1-2 4-2 5 0l6 12-5 9-4-7-9 20H10Zm22-9 5-9 9 17c.4 1-.2 2-1 2h-9l-4-10Zm-1-18 16 9c1 .5 1 1.5 0 2l-11 7-5-10 4-2-7-4 3-2Z" fill="${accent}"/><circle cx="48" cy="46" r="14" fill="#0B0F19" stroke="${accent}" stroke-width="2"/>${mark}</svg>`
+    link.href = `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
 function applySeasonalTheme() {
-    document.documentElement.dataset.seasonalTheme = getSeasonalTheme(new Date())
+    const theme = getSeasonalTheme(new Date())
+    document.documentElement.dataset.seasonalTheme = theme
+    updateFavicon(theme)
 }
 
 export const Route = createRootRoute({
