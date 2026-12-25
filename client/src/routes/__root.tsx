@@ -1,7 +1,7 @@
-import {useEffect, useState} from "react"
+import {useCallback, useEffect, useState} from "react"
 import {Outlet, createRootRoute} from "@tanstack/react-router"
 import SeasonalScene from "@/components/seasonal-scene"
-import {SeasonalThemeContext} from "@/contexts/seasonal-theme-context"
+import {SeasonalThemeContext, type ThemePreference} from "@/contexts/seasonal-theme-context"
 import type {SeasonalTheme} from "@/types/seasonal-theme.type"
 
 function calendarDate(date: Date, calendar: string) {
@@ -61,6 +61,21 @@ function getSeasonalTheme(date: Date): SeasonalTheme {
     if (month === 9 && day >= 24) return "halloween"
     if (month === 11 || (month === 0 && day === 1)) return "christmas"
     return "default"
+}
+
+const themePreferenceKey = "aninet-theme-preference"
+const validPreferences = new Set<string>([
+    "automatic", "default", "new-year", "lunar-new-year", "valentines",
+    "ramadan", "eid", "easter", "earth-day", "pride", "halloween", "christmas",
+])
+
+function getSavedThemePreference(): ThemePreference {
+    try {
+        const saved = window.localStorage.getItem(themePreferenceKey)
+        return saved && validPreferences.has(saved) ? saved as ThemePreference : "automatic"
+    } catch {
+        return "automatic"
+    }
 }
 
 const faviconMarks: Record<Exclude<SeasonalTheme, "default">, string> = {
@@ -132,8 +147,7 @@ const themeChromeColors: Record<SeasonalTheme, string> = {
     christmas: "#0e2b21",
 }
 
-function applySeasonalTheme() {
-    const theme = getSeasonalTheme(new Date())
+function applySeasonalTheme(theme: SeasonalTheme) {
     document.documentElement.dataset.seasonalTheme = theme
     document.title = themeTitles[theme]
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", themeChromeColors[theme])
@@ -145,24 +159,39 @@ export const Route = createRootRoute({
     component: RootComponent,
 })
 function RootComponent() {
-    const [theme, setTheme] = useState<SeasonalTheme>(() => getSeasonalTheme(new Date()))
+    const [dateTheme, setDateTheme] = useState<SeasonalTheme>(() => getSeasonalTheme(new Date()))
+    const [preference, setPreferenceState] = useState<ThemePreference>(getSavedThemePreference)
+    const theme = preference === "automatic" ? dateTheme : preference
+
+    const setPreference = useCallback((nextPreference: ThemePreference) => {
+        setPreferenceState(nextPreference)
+        try {
+            window.localStorage.setItem(themePreferenceKey, nextPreference)
+        } catch {
+            // Keep the current-session selection if storage is unavailable.
+        }
+    }, [])
 
     useEffect(() => {
-        setTheme(applySeasonalTheme())
+        setDateTheme(getSeasonalTheme(new Date()))
 
         // Recheck after each local midnight so an open tab changes theme on the event boundary.
-        const updateAtMidnight = () => {
-            setTheme(applySeasonalTheme())
+        const scheduleMidnightUpdate = () => {
             const now = new Date()
             const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
-            return window.setTimeout(updateAtMidnight, nextMidnight.getTime() - now.getTime())
+            timeoutId = window.setTimeout(() => {
+                setDateTheme(getSeasonalTheme(new Date()))
+                scheduleMidnightUpdate()
+            }, nextMidnight.getTime() - now.getTime())
         }
 
-        let timeoutId = updateAtMidnight()
+        let timeoutId = 0
+        scheduleMidnightUpdate()
         const onVisibilityChange = () => {
             if (document.visibilityState === "visible") {
                 window.clearTimeout(timeoutId)
-                timeoutId = updateAtMidnight()
+                setDateTheme(getSeasonalTheme(new Date()))
+                scheduleMidnightUpdate()
             }
         }
         document.addEventListener("visibilitychange", onVisibilityChange)
@@ -173,8 +202,12 @@ function RootComponent() {
         }
     }, [])
 
+    useEffect(() => {
+        applySeasonalTheme(theme)
+    }, [theme])
+
     return (
-        <SeasonalThemeContext.Provider value={theme}>
+        <SeasonalThemeContext.Provider value={{theme, preference, setPreference}}>
             <SeasonalScene theme={theme} />
             <Outlet />
         </SeasonalThemeContext.Provider>

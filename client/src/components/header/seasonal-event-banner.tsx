@@ -99,7 +99,7 @@ const eventContent: Record<Exclude<SeasonalTheme, "default">, EventBannerContent
 }
 
 export default function SeasonalEventBanner() {
-    const theme = useContext(SeasonalThemeContext)
+    const {theme} = useContext(SeasonalThemeContext)
     if (theme === "default") return null
 
     const content = eventContent[theme]

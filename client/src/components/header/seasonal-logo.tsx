@@ -59,7 +59,7 @@ const eventLogoColors: Record<SeasonalTheme, [accent: string, highlight: string]
 }
 
 export default function SeasonalLogo() {
-    const theme = useContext(SeasonalThemeContext)
+    const {theme} = useContext(SeasonalThemeContext)
     const EventIcon = eventIcons[theme]
     const [accent, highlight] = eventLogoColors[theme]
     const logo = baseLogoSvg
