@@ -242,6 +242,7 @@ body::before {
 
 .seasonal-event-banner__art {
     position: absolute;
+    z-index: 1;
     top: 50%;
     right: clamp(1.5rem, 8vw, 8rem);
     display: grid;
@@ -260,6 +261,7 @@ body::before {
 
 .seasonal-event-banner__art-orbit--outer {
     inset: 0;
+    animation: seasonal-orbit 24s linear infinite;
 }
 
 .seasonal-event-banner__art-orbit--inner {
@@ -267,12 +269,14 @@ body::before {
     border-style: dashed;
     opacity: 0.7;
     transform: rotate(-18deg);
+    animation: seasonal-orbit 16s linear infinite reverse;
 }
 
 .seasonal-event-banner__art-icon {
     width: 40%;
     height: 40%;
     filter: drop-shadow(0 0 1.4rem color-mix(in srgb, var(--theme-accent) 44%, transparent));
+    animation: seasonal-event-float 2.6s ease-in-out infinite;
 }
 
 .seasonal-event-banner__spark {
@@ -283,11 +287,28 @@ body::before {
 .seasonal-event-banner__spark--one {
     top: 9%;
     right: 12%;
+    animation: seasonal-twinkle 1.8s ease-in-out infinite;
 }
 
 .seasonal-event-banner__spark--two {
     bottom: 13%;
     left: 8%;
+    animation: seasonal-twinkle 2.3s ease-in-out -0.7s infinite;
+}
+
+:root[data-seasonal-theme="christmas"] .seasonal-event-banner::after {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(2px 2px at 18px 24px, rgb(255 255 255 / 88%) 98%, transparent),
+        radial-gradient(1.5px 1.5px at 72px 64px, rgb(255 255 255 / 72%) 98%, transparent),
+        radial-gradient(2px 2px at 132px 42px, rgb(255 255 255 / 82%) 98%, transparent);
+    background-size: 180px 140px;
+    content: "";
+    opacity: 0.65;
+    animation: seasonal-banner-snow 4.5s linear infinite;
 }
 
 .seasonal-featured-card__poster {
@@ -299,6 +320,25 @@ body::before {
 .seasonal-featured-card:hover .seasonal-featured-card__poster {
     border-color: color-mix(in srgb, var(--theme-accent) 68%, white);
     box-shadow: 0 0.8rem 2rem color-mix(in srgb, var(--theme-accent) 20%, transparent);
+}
+
+@keyframes seasonal-orbit {
+    to { transform: rotate(342deg); }
+}
+
+@keyframes seasonal-event-float {
+    0%, 100% { transform: translateY(0) scale(0.96); }
+    50% { transform: translateY(-0.65rem) scale(1.04); }
+}
+
+@keyframes seasonal-twinkle {
+    0%, 100% { opacity: 0.45; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes seasonal-banner-snow {
+    from { background-position: 0 0, 60px -40px, 120px -90px; }
+    to { background-position: 0 280px, 60px 240px, 120px 190px; }
 }
 
 :root[data-seasonal-theme]:not([data-seasonal-theme="default"]) header {
@@ -342,8 +382,14 @@ body::before {
 
 @media (prefers-reduced-motion: reduce) {
     body,
-    body::before {
+    body::before,
+    .seasonal-event-banner__art-orbit--outer,
+    .seasonal-event-banner__art-orbit--inner,
+    .seasonal-event-banner__art-icon,
+    .seasonal-event-banner__spark,
+    .seasonal-event-banner::after {
         transition: none;
+        animation: none;
     }
 }
 
