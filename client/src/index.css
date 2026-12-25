@@ -1,82 +1,106 @@
 @import "tailwindcss";
 
 @theme inline {
-    --color-background: #0b0f19;
+    --color-background: var(--theme-surface, rgb(11 15 25 / 70%));
     --color-foreground: #e5e7eb;
     --color-accent: var(--theme-accent, #e50914);
 }
 
 :root {
     --theme-accent: #e50914;
-    --theme-glow-a: transparent;
-    --theme-glow-b: transparent;
+    --theme-surface: rgb(11 15 25 / 70%);
+    --theme-bg-a: #0b0f19;
+    --theme-bg-b: #101827;
+    --theme-glow-a: rgb(0 0 0 / 0%);
+    --theme-glow-b: rgb(0 0 0 / 0%);
     color-scheme: dark;
 }
 
 :root[data-seasonal-theme="new-year"] {
-    --theme-accent: #fbbf24;
-    --theme-glow-a: rgb(251 191 36 / 10%);
-    --theme-glow-b: rgb(255 255 255 / 5%);
+    --theme-accent: #f1c779;
+    --theme-bg-a: #10172a;
+    --theme-bg-b: #202034;
+    --theme-glow-a: rgb(241 199 121 / 12%);
+    --theme-glow-b: rgb(116 143 203 / 10%);
 }
 
 :root[data-seasonal-theme="lunar-new-year"] {
-    --theme-accent: #ef4444;
-    --theme-glow-a: rgb(239 68 68 / 12%);
-    --theme-glow-b: rgb(234 179 8 / 8%);
+    --theme-accent: #e45a54;
+    --theme-bg-a: #230d18;
+    --theme-bg-b: #17101c;
+    --theme-glow-a: rgb(199 50 58 / 16%);
+    --theme-glow-b: rgb(223 171 76 / 8%);
 }
 
 :root[data-seasonal-theme="valentines"] {
-    --theme-accent: #ec4899;
-    --theme-glow-a: rgb(236 72 153 / 11%);
-    --theme-glow-b: rgb(244 114 182 / 7%);
+    --theme-accent: #df7196;
+    --theme-bg-a: #21101f;
+    --theme-bg-b: #121426;
+    --theme-glow-a: rgb(209 78 128 / 14%);
+    --theme-glow-b: rgb(120 80 130 / 9%);
 }
 
 :root[data-seasonal-theme="ramadan"] {
-    --theme-accent: #a78bfa;
-    --theme-glow-a: rgb(139 92 246 / 11%);
-    --theme-glow-b: rgb(251 191 36 / 7%);
+    --theme-accent: #a99ae5;
+    --theme-bg-a: #10152f;
+    --theme-bg-b: #1a142b;
+    --theme-glow-a: rgb(107 103 188 / 15%);
+    --theme-glow-b: rgb(209 174 99 / 8%);
 }
 
 :root[data-seasonal-theme="eid"] {
-    --theme-accent: #2dd4bf;
-    --theme-glow-a: rgb(45 212 191 / 10%);
-    --theme-glow-b: rgb(250 204 21 / 7%);
+    --theme-accent: #6fc4ad;
+    --theme-bg-a: #0d2225;
+    --theme-bg-b: #121c2b;
+    --theme-glow-a: rgb(70 161 142 / 14%);
+    --theme-glow-b: rgb(211 187 112 / 9%);
 }
 
 :root[data-seasonal-theme="easter"] {
-    --theme-accent: #c084fc;
-    --theme-glow-a: rgb(192 132 252 / 10%);
-    --theme-glow-b: rgb(250 204 21 / 6%);
+    --theme-accent: #bd9bdd;
+    --theme-bg-a: #1d1426;
+    --theme-bg-b: #131b2a;
+    --theme-glow-a: rgb(169 125 198 / 12%);
+    --theme-glow-b: rgb(218 190 124 / 8%);
 }
 
 :root[data-seasonal-theme="earth-day"] {
-    --theme-accent: #4ade80;
-    --theme-glow-a: rgb(74 222 128 / 10%);
-    --theme-glow-b: rgb(56 189 248 / 7%);
+    --theme-accent: #67ba91;
+    --theme-bg-a: #0d211d;
+    --theme-bg-b: #101a25;
+    --theme-glow-a: rgb(75 157 119 / 13%);
+    --theme-glow-b: rgb(83 143 179 / 8%);
 }
 
 :root[data-seasonal-theme="pride"] {
-    --theme-accent: #c084fc;
-    --theme-glow-a: rgb(236 72 153 / 10%);
-    --theme-glow-b: rgb(59 130 246 / 8%);
+    --theme-accent: #bd8fc9;
+    --theme-bg-a: #1a1222;
+    --theme-bg-b: #101a2b;
+    --theme-glow-a: rgb(171 105 158 / 12%);
+    --theme-glow-b: rgb(78 123 182 / 9%);
 }
 
 :root[data-seasonal-theme="halloween"] {
-    --theme-accent: #fb923c;
-    --theme-glow-a: rgb(249 115 22 / 11%);
-    --theme-glow-b: rgb(147 51 234 / 8%);
+    --theme-accent: #e49a64;
+    --theme-bg-a: #1b1021;
+    --theme-bg-b: #111421;
+    --theme-glow-a: rgb(191 93 54 / 14%);
+    --theme-glow-b: rgb(105 74 141 / 10%);
 }
 
 :root[data-seasonal-theme="christmas"] {
-    --theme-accent: #22c55e;
-    --theme-glow-a: rgb(34 197 94 / 9%);
-    --theme-glow-b: rgb(220 38 38 / 9%);
+    --theme-accent: #68b991;
+    --theme-bg-a: #0a1c19;
+    --theme-bg-b: #101b29;
+    --theme-glow-a: rgb(34 121 88 / 15%);
+    --theme-glow-b: rgb(179 75 71 / 9%);
 }
 
 body {
     min-height: 100vh;
-    background-color: #0b0f19;
+    background: linear-gradient(145deg, var(--theme-bg-a), var(--theme-bg-b));
     isolation: isolate;
+    transition: background 900ms ease;
 }
 
 body::before {
@@ -86,40 +110,19 @@ body::before {
     z-index: -1;
     pointer-events: none;
     background:
-        radial-gradient(ellipse at 8% 0%, var(--theme-glow-a), transparent 34%),
-        radial-gradient(ellipse at 94% 10%, var(--theme-glow-b), transparent 32%);
-    transition: background 500ms ease;
+        radial-gradient(ellipse at 8% 0%, var(--theme-glow-a), transparent 42%),
+        radial-gradient(ellipse at 94% 12%, var(--theme-glow-b), transparent 38%);
+    transition: background 900ms ease;
 }
 
-body::after {
+.seasonal-scene {
     position: fixed;
-    right: clamp(1rem, 4vw, 4rem);
-    bottom: clamp(1rem, 4vh, 3rem);
-    z-index: -1;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-    content: "";
-    font-size: clamp(5rem, 14vw, 12rem);
-    line-height: 1;
-    opacity: 0.16;
-    filter: drop-shadow(0 0 1.5rem var(--theme-accent));
-    user-select: none;
-}
-
-:root[data-seasonal-theme="new-year"] body::after { content: "🎆"; }
-:root[data-seasonal-theme="lunar-new-year"] body::after { content: "🏮"; }
-:root[data-seasonal-theme="valentines"] body::after { content: "💝"; }
-:root[data-seasonal-theme="ramadan"] body::after { content: "🌙"; }
-:root[data-seasonal-theme="eid"] body::after { content: "✨"; }
-:root[data-seasonal-theme="easter"] body::after { content: "🐣"; }
-:root[data-seasonal-theme="earth-day"] body::after { content: "🌎"; }
-:root[data-seasonal-theme="pride"] body::after { content: "🌈"; }
-:root[data-seasonal-theme="halloween"] body::after { content: "🎃"; }
-:root[data-seasonal-theme="christmas"] body::after { content: "🎄"; }
-
-@media (prefers-reduced-motion: reduce) {
-    body::before {
-        transition: none;
-    }
+    opacity: 0.96;
 }
 
 .seasonal-logo {
@@ -128,101 +131,26 @@ body::after {
     align-items: center;
 }
 
-.seasonal-logo::after {
+.seasonal-logo__badge {
     position: absolute;
-    top: -0.3rem;
-    right: -0.45rem;
+    top: -0.28rem;
+    right: -0.42rem;
     display: grid;
-    width: 1.45rem;
-    height: 1.45rem;
+    width: 1.35rem;
+    height: 1.35rem;
     place-items: center;
-    border: 1px solid var(--theme-accent);
-    border-radius: 9999px;
-    background: #0b0f19;
-    content: "";
-    font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
-    font-size: 0.82rem;
-    line-height: 1;
-    box-shadow: 0 0 0.75rem color-mix(in srgb, var(--theme-accent) 35%, transparent);
-}
-
-:root[data-seasonal-theme="new-year"] .seasonal-logo::after { content: "🎆"; }
-:root[data-seasonal-theme="lunar-new-year"] .seasonal-logo::after { content: "🏮"; }
-:root[data-seasonal-theme="valentines"] .seasonal-logo::after { content: "💝"; }
-:root[data-seasonal-theme="ramadan"] .seasonal-logo::after { content: "🌙"; }
-:root[data-seasonal-theme="eid"] .seasonal-logo::after { content: "✨"; }
-:root[data-seasonal-theme="easter"] .seasonal-logo::after { content: "🐣"; }
-:root[data-seasonal-theme="earth-day"] .seasonal-logo::after { content: "🌎"; }
-:root[data-seasonal-theme="pride"] .seasonal-logo::after { content: "🌈"; }
-:root[data-seasonal-theme="halloween"] .seasonal-logo::after { content: "🎃"; }
-:root[data-seasonal-theme="christmas"] .seasonal-logo::after { content: "🎄"; }
-
-.seasonal-effects {
-    position: fixed;
-    z-index: 40;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    user-select: none;
-}
-
-.seasonal-effects__hero {
-    position: fixed;
-    right: clamp(1rem, 5vw, 5rem);
-    bottom: clamp(1.5rem, 5vh, 4rem);
-    display: block;
-    font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
-    font-size: clamp(5rem, 13vw, 10rem);
-    line-height: 1;
-    opacity: 0.78;
-    filter: drop-shadow(0 0 1.25rem var(--theme-accent));
-    animation: seasonal-hero-float 4s ease-in-out infinite;
+    border: 1px solid color-mix(in srgb, var(--theme-accent) 70%, white);
+    border-radius: 50%;
+    background: #101521;
+    color: var(--theme-accent);
+    box-shadow: 0 0.25rem 0.8rem rgb(0 0 0 / 35%);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .seasonal-effects .seasonal-effects__hero,
-    .seasonal-effects .seasonal-effects__particle {
-        animation: none;
+    body,
+    body::before {
+        transition: none;
     }
-
-    .seasonal-effects .seasonal-effects__particle {
-        top: 10vh;
-        opacity: 0.55;
-    }
-}
-
-.seasonal-effects__particle {
-    position: absolute;
-    top: -3rem;
-    left: var(--particle-left);
-    color: white;
-    font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
-    font-size: var(--particle-size);
-    line-height: 1;
-    opacity: 0;
-    animation: seasonal-fall var(--particle-duration) linear var(--particle-delay) infinite;
-}
-
-.seasonal-effects[data-event="christmas"] .seasonal-effects__particle {
-    color: #fff;
-    text-shadow: 0 0 0.6rem rgb(255 255 255 / 80%);
-}
-
-@keyframes seasonal-fall {
-    0% {
-        opacity: 0;
-        transform: translate3d(0, -5vh, 0) rotate(0deg);
-    }
-    12%, 88% { opacity: 0.72; }
-    100% {
-        opacity: 0;
-        transform: translate3d(5vw, 110vh, 0) rotate(300deg);
-    }
-}
-
-@keyframes seasonal-hero-float {
-    0%, 100% { transform: translateY(0) rotate(-3deg); }
-    50% { transform: translateY(-0.65rem) rotate(3deg); }
 }
 
 @keyframes reaction-float {

@@ -1,7 +1,8 @@
-import {useEffect, useState, type CSSProperties} from "react"
+import {useEffect, useState} from "react"
 import {Outlet, createRootRoute} from "@tanstack/react-router"
-
-type SeasonalTheme = "new-year" | "lunar-new-year" | "valentines" | "ramadan" | "eid" | "easter" | "earth-day" | "pride" | "halloween" | "christmas" | "default"
+import SeasonalScene from "@/components/seasonal-scene"
+import {SeasonalThemeContext} from "@/contexts/seasonal-theme-context"
+import type {SeasonalTheme} from "@/types/seasonal-theme.type"
 
 function calendarDate(date: Date, calendar: string) {
     try {
@@ -110,45 +111,6 @@ function applySeasonalTheme() {
     return theme
 }
 
-const eventGraphics: Record<Exclude<SeasonalTheme, "default">, {hero: string; particles: string[]}> = {
-    "new-year": {hero: "🎆", particles: ["✨", "🎇", "🥂"]},
-    "lunar-new-year": {hero: "🏮", particles: ["🧧", "✨", "🎊"]},
-    valentines: {hero: "💝", particles: ["💖", "💕", "💗"]},
-    ramadan: {hero: "🌙", particles: ["⭐", "🏮", "✨"]},
-    eid: {hero: "🌙", particles: ["✨", "🎉", "⭐"]},
-    easter: {hero: "🐣", particles: ["🥚", "🌷", "🐰"]},
-    "earth-day": {hero: "🌎", particles: ["🌱", "🍃", "🌿"]},
-    pride: {hero: "🌈", particles: ["🏳️‍🌈", "✨", "💜"]},
-    halloween: {hero: "🎃", particles: ["🦇", "👻", "✨"]},
-    christmas: {hero: "🎅", particles: ["❄", "❅", "❆"]},
-}
-
-const particlePositions = [8, 19, 31, 43, 57, 68, 79, 91, 14, 37, 63, 86]
-
-function SeasonalEffects({theme}: {theme: SeasonalTheme}) {
-    if (theme === "default") return null
-
-    const graphics = eventGraphics[theme]
-    return (
-        <div className="seasonal-effects" data-event={theme} aria-hidden="true">
-            <span className="seasonal-effects__hero">{graphics.hero}</span>
-            {particlePositions.map((left, index) => {
-                const style = {
-                    "--particle-left": `${left}%`,
-                    "--particle-delay": `${(index % 6) * -1.7}s`,
-                    "--particle-duration": `${9 + (index % 5) * 2}s`,
-                    "--particle-size": `${1 + (index % 3) * 0.35}rem`,
-                } as CSSProperties
-                return (
-                    <span className="seasonal-effects__particle" style={style} key={`${theme}-${index}`}>
-                        {graphics.particles[index % graphics.particles.length]}
-                    </span>
-                )
-            })}
-        </div>
-    )
-}
-
 export const Route = createRootRoute({
     component: RootComponent,
 })
@@ -181,8 +143,10 @@ function RootComponent() {
         }
     }, [])
 
-    return <>
-        <SeasonalEffects theme={theme} />
-        <Outlet />
-    </>
+    return (
+        <SeasonalThemeContext.Provider value={theme}>
+            <SeasonalScene theme={theme} />
+            <Outlet />
+        </SeasonalThemeContext.Provider>
+    )
 }

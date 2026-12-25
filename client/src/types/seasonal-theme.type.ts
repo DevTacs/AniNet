@@ -1,0 +1,12 @@
+export type SeasonalTheme =
+    | "new-year"
+    | "lunar-new-year"
+    | "valentines"
+    | "ramadan"
+    | "eid"
+    | "easter"
+    | "earth-day"
+    | "pride"
+    | "halloween"
+    | "christmas"
+    | "default"
