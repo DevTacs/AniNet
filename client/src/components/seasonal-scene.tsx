@@ -125,10 +125,12 @@ function createSanta(group: THREE.Group, colors: Palette) {
     santa.position.set(1.28, 0.28, 0.2)
     santa.scale.setScalar(0.8)
     group.add(santa)
+    return santa
 }
 
 function createSeasonalObject(theme: Exclude<SeasonalTheme, "default">, colors: Palette) {
     const group = new THREE.Group()
+    let animate = (_time: number) => {}
     if (theme === "christmas") {
         const tree = new THREE.Group()
         for (let index = 0; index < 3; index++) {
@@ -151,45 +153,76 @@ function createSeasonalObject(theme: Exclude<SeasonalTheme, "default">, colors: 
         }
         tree.position.set(-1.25, 0.22, 0)
         group.add(tree)
-        createSanta(group, colors)
+        const santa = createSanta(group, colors)
         for (let index = 0; index < 3; index++) {
             const box = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.42, 0.42), material(index === 1 ? colors.secondary : 0xa53c4b, {roughness: 0.5}))
             box.position.set(-1.15 + (index - 1) * 0.52, -1.25, 0.12)
             group.add(box)
         }
+        animate = (time) => {
+            santa.position.y = 0.28 + Math.sin(time * 1.15) * 0.08
+            santa.rotation.y = Math.sin(time * 0.7) * 0.11
+            tree.rotation.y = Math.sin(time * 0.45) * 0.035
+        }
     } else if (theme === "new-year") {
+        const bursts: THREE.Group[] = []
         for (let burst = 0; burst < 3; burst++) {
             const center = new THREE.Vector3((burst - 1) * 1.5, burst === 1 ? 1.7 : 0.6, -0.5)
             const points: number[] = []
             const segments = 18
             for (let index = 0; index < segments; index++) {
                 const angle = (index / segments) * Math.PI * 2
-                const end = center.clone().add(new THREE.Vector3(Math.cos(angle) * (0.65 + burst * 0.15), Math.sin(angle) * (0.65 + burst * 0.15), 0))
-                points.push(center.x, center.y, center.z, end.x, end.y, end.z)
+                const radius = 0.65 + burst * 0.15
+                points.push(0, 0, 0, Math.cos(angle) * radius, Math.sin(angle) * radius, 0)
             }
             const geometry = new THREE.BufferGeometry()
             geometry.setAttribute("position", new THREE.Float32BufferAttribute(points, 3))
-            group.add(new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({color: burst === 1 ? colors.highlight : colors.primary, transparent: true, opacity: 0.78})))
+            const firework = new THREE.Group()
+            firework.position.copy(center)
+            firework.add(new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({color: burst === 1 ? colors.highlight : colors.primary, transparent: true, opacity: 0.78})))
+            bursts.push(firework)
+            group.add(firework)
         }
+        animate = (time) => bursts.forEach((burst, index) => {
+            const pulse = (Math.sin(time * 2.1 + index * 2.4) + 1) / 2
+            burst.scale.setScalar(0.55 + pulse * 0.7)
+            const lines = burst.children[0] as THREE.LineSegments
+            ;(lines.material as THREE.LineBasicMaterial).opacity = 0.3 + pulse * 0.7
+        })
     } else if (theme === "lunar-new-year") {
-        addLantern(group, -1.15, 0.65, colors.primary, 1.05)
-        addLantern(group, 1.1, 0.05, colors.secondary, 0.75)
-        addLantern(group, -0.05, -1.05, 0xb6333e, 0.55)
+        const lanterns = [
+            addLantern(group, -1.15, 0.65, colors.primary, 1.05),
+            addLantern(group, 1.1, 0.05, colors.secondary, 0.75),
+            addLantern(group, -0.05, -1.05, 0xb6333e, 0.55),
+        ]
+        lanterns.forEach((lantern) => { lantern.userData.baseY = lantern.position.y })
         for (let index = 0; index < 7; index++) {
             const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.045, 32), material(colors.highlight, {metalness: 0.75, roughness: 0.22}))
             coin.rotation.x = Math.PI / 2
             coin.position.set(-1.2 + index * 0.38, -1.65 + Math.sin(index) * 0.16, -0.4)
             group.add(coin)
         }
+        animate = (time) => lanterns.forEach((lantern, index) => {
+            lantern.rotation.z = Math.sin(time * 1.1 + index * 1.7) * 0.12
+            lantern.position.y = (lantern.userData.baseY as number) + Math.sin(time * 1.1 + index * 1.7) * 0.045
+        })
     } else if (theme === "valentines") {
         const geometry = heartGeometry()
+        const hearts: THREE.Mesh[] = []
         for (let index = 0; index < 5; index++) {
             const heart = new THREE.Mesh(geometry, material(index % 2 ? colors.secondary : colors.primary, {metalness: 0.28, roughness: 0.3}))
             heart.position.set((index - 2) * 0.85, Math.sin(index * 1.4) * 1.1, (index % 2) * 0.2)
             heart.rotation.z = (index - 2) * -0.14
             heart.scale.setScalar(0.48 + (index % 2) * 0.12)
+            heart.userData.baseY = heart.position.y
+            heart.userData.phase = index * 1.4
+            hearts.push(heart)
             group.add(heart)
         }
+        animate = (time) => hearts.forEach((heart) => {
+            heart.position.y = (heart.userData.baseY as number) + Math.sin(time * 1.15 + (heart.userData.phase as number)) * 0.17
+            heart.rotation.y = Math.sin(time * 0.8 + (heart.userData.phase as number)) * 0.2
+        })
     } else if (theme === "ramadan" || theme === "eid") {
         const moonShape = new THREE.Shape()
         moonShape.moveTo(0.3, 1.5)
@@ -199,28 +232,50 @@ function createSeasonalObject(theme: Exclude<SeasonalTheme, "default">, colors: 
         moon.geometry.center()
         moon.position.set(-0.55, 0.35, 0)
         group.add(moon)
-        addLantern(group, 1.32, -0.3, colors.primary, 0.7)
+        const lantern = addLantern(group, 1.32, -0.3, colors.primary, 0.7)
+        const stars: THREE.Mesh[] = []
         for (let index = 0; index < 4; index++) {
             const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), material(colors.highlight, {emissive: colors.highlight, emissiveIntensity: 0.25}))
             star.position.set(0.3 + Math.cos(index * 1.7) * 1.15, 0.45 + Math.sin(index * 1.7) * 1.2, 0.5)
+            star.userData.baseY = star.position.y
+            star.userData.phase = index * 1.6
+            stars.push(star)
             group.add(star)
         }
+        animate = (time) => {
+            lantern.rotation.z = Math.sin(time * 0.9) * 0.1
+            moon.rotation.y = Math.sin(time * 0.35) * 0.16
+            stars.forEach((star) => {
+                const phase = star.userData.phase as number
+                star.position.y = (star.userData.baseY as number) + Math.sin(time * 1.2 + phase) * 0.12
+                star.rotation.y = time + phase
+            })
+        }
     } else if (theme === "easter") {
+        const eggs: THREE.Mesh[] = []
         for (let index = 0; index < 5; index++) {
             const egg = addSphere(group, index % 2 ? colors.secondary : colors.primary, [(index - 2) * 0.72, Math.sin(index * 1.5) * 0.36, 0], [0.38, 0.58, 0.34])
             egg.rotation.z = (index - 2) * 0.14
+            egg.userData.baseY = egg.position.y
+            egg.userData.baseRotationZ = egg.rotation.z
+            egg.userData.phase = index * 1.35
             const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 8, 32), material(colors.highlight))
-            stripe.position.copy(egg.position)
-            stripe.position.y += 0.03
+            stripe.position.set(0, 0.03, 0.13)
             stripe.rotation.x = Math.PI / 2
             stripe.scale.set(1, 0.78, 1)
-            group.add(stripe)
+            egg.add(stripe)
+            eggs.push(egg)
         }
         addSphere(group, 0xeee9df, [0, -1.2, -0.4], [1.75, 0.14, 0.42])
+        animate = (time) => eggs.forEach((egg) => {
+            egg.position.y = (egg.userData.baseY as number) + Math.sin(time * 1.05 + (egg.userData.phase as number)) * 0.11
+            egg.rotation.z = (egg.userData.baseRotationZ as number) + Math.sin(time * 0.8 + (egg.userData.phase as number)) * 0.04
+        })
     } else if (theme === "earth-day") {
+        const globe = new THREE.Group()
         const earth = new THREE.Mesh(new THREE.SphereGeometry(1.45, 48, 32), material(colors.secondary, {metalness: 0.08, roughness: 0.48}))
         earth.position.set(-0.2, 0.15, 0)
-        group.add(earth)
+        globe.add(earth)
         const continents = [
             [-0.7, 0.64, 1.17, 0.5, 0.2], [0.5, 0.22, 1.34, 0.44, 0.24],
             [-0.22, -0.55, 1.3, 0.24, 0.42], [0.82, -0.68, 1.08, 0.24, 0.19],
@@ -228,19 +283,27 @@ function createSeasonalObject(theme: Exclude<SeasonalTheme, "default">, colors: 
         for (const [x, y, z, sx, sy] of continents) {
             const land = addSphere(group, colors.primary, [x, y, z], [sx, sy, 0.08])
             land.rotation.z = x * 0.4
+            group.remove(land)
+            globe.add(land)
         }
         const orbit = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.025, 8, 96), material(colors.highlight, {metalness: 0.5}))
         orbit.rotation.x = 0.8
         orbit.rotation.y = -0.25
         orbit.position.set(-0.2, 0.15, 0)
-        group.add(orbit)
+        globe.add(orbit)
+        group.add(globe)
         const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 16), material(0x8fbf87))
         leaf.scale.set(0.48, 1.2, 0.18)
         leaf.rotation.z = -0.8
         leaf.position.set(1.7, 1.25, 0.3)
         group.add(leaf)
+        animate = (time) => {
+            globe.rotation.y = time * 0.22
+            leaf.rotation.z = -0.8 + Math.sin(time * 0.9) * 0.12
+        }
     } else if (theme === "pride") {
         const rainbow = [0xe86c73, 0xeaa65d, 0xe5ce74, 0x6eac86, 0x6c9dcc, 0x9b80bd]
+        const arch = new THREE.Group()
         for (let arc = 0; arc < rainbow.length; arc++) {
             const radius = 2.05 - arc * 0.21
             const points: THREE.Vector3[] = []
@@ -249,7 +312,12 @@ function createSeasonalObject(theme: Exclude<SeasonalTheme, "default">, colors: 
                 points.push(new THREE.Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius - 0.45, 0))
             }
             const curve = new THREE.CatmullRomCurve3(points)
-            group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.065, 8, false), material(rainbow[arc])))
+            arch.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.065, 8, false), material(rainbow[arc])))
+        }
+        group.add(arch)
+        animate = (time) => {
+            arch.rotation.y = Math.sin(time * 0.7) * 0.16
+            arch.rotation.z = Math.sin(time * 0.42) * 0.035
         }
     } else if (theme === "halloween") {
         const pumpkin = new THREE.Group()
@@ -284,8 +352,13 @@ function createSeasonalObject(theme: Exclude<SeasonalTheme, "default">, colors: 
             eye.position.set(x, 1.05, 0.48)
             group.add(eye)
         }
+        animate = (time) => {
+            pumpkin.rotation.y = Math.sin(time * 0.65) * 0.12
+            ghost.position.y = 0.9 + Math.sin(time * 1.2) * 0.2
+            ghost.rotation.z = Math.sin(time * 0.8) * 0.08
+        }
     }
-    return group
+    return {group, animate}
 }
 
 export default function SeasonalScene({theme}: {theme: SeasonalTheme}) {
@@ -313,7 +386,8 @@ export default function SeasonalScene({theme}: {theme: SeasonalTheme}) {
         rimLight.position.set(4, 3, 6)
         scene.add(rimLight)
 
-        const decoration = createSeasonalObject(theme, palettes[theme])
+        const seasonalObject = createSeasonalObject(theme, palettes[theme])
+        const decoration = seasonalObject.group
         scene.add(decoration)
         const snowCount = theme === "christmas" ? 320 : 0
         const snowPositions = new Float32Array(snowCount * 3)
@@ -357,6 +431,7 @@ export default function SeasonalScene({theme}: {theme: SeasonalTheme}) {
                 decoration.rotation.y = Math.sin(frame * 0.42) * 0.08
                 decoration.rotation.z = Math.sin(frame * 0.28) * 0.018
                 decoration.position.y = decorationBaseY + Math.sin(frame * 0.6) * 0.05
+                seasonalObject.animate(frame)
                 if (snow) {
                     const positions = snow.geometry.attributes.position as THREE.BufferAttribute
                     for (let index = 0; index < snowCount; index++) {
