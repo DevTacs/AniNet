@@ -141,7 +141,7 @@ body::before {
     gap: 0.35rem;
     padding: 0 0.55rem;
     border: 1px solid color-mix(in srgb, var(--theme-accent) 70%, white);
-    border-radius: 50%;
+    border-radius: 9999px;
     background: #101521;
     color: var(--theme-accent);
     font-size: 0.53rem;
@@ -149,6 +149,182 @@ body::before {
     letter-spacing: 0.075em;
     white-space: nowrap;
     box-shadow: 0 0.25rem 0.8rem rgb(0 0 0 / 35%);
+}
+
+.seasonal-event-banner {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    width: min(calc(100% - 2rem), 86rem);
+    min-height: 14.5rem;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    margin: 1.2rem auto 0;
+    padding: clamp(1.5rem, 4vw, 3.25rem);
+    border: 1px solid color-mix(in srgb, var(--theme-accent) 44%, rgb(255 255 255 / 8%));
+    border-radius: 1.45rem;
+    background:
+        radial-gradient(ellipse at 84% 52%, color-mix(in srgb, var(--theme-accent) 26%, transparent), transparent 34%),
+        linear-gradient(112deg, color-mix(in srgb, var(--theme-bg-a) 94%, #070910), color-mix(in srgb, var(--theme-bg-b) 88%, var(--theme-accent)));
+    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 22%), inset 0 1px rgb(255 255 255 / 5%);
+}
+
+.seasonal-event-banner::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(8 10 17 / 42%), transparent 75%);
+    content: "";
+}
+
+.seasonal-event-banner__copy {
+    position: relative;
+    z-index: 1;
+    max-width: 43rem;
+}
+
+.seasonal-event-banner__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: color-mix(in srgb, var(--theme-accent) 82%, white);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+}
+
+.seasonal-event-banner__eyebrow-rule {
+    width: 1.7rem;
+    height: 1px;
+    background: currentColor;
+}
+
+.seasonal-event-banner h1 {
+    max-width: 12ch;
+    margin: 0.8rem 0 0;
+    color: #fffaf2;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 4.7vw, 3.5rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    text-wrap: balance;
+}
+
+.seasonal-event-banner__copy > p {
+    max-width: 35rem;
+    margin: 0.7rem 0 0;
+    color: rgb(245 242 238 / 76%);
+    font-size: clamp(0.82rem, 1.15vw, 0.98rem);
+    line-height: 1.55;
+}
+
+.seasonal-event-banner__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1.25rem;
+    padding: 0.62rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--theme-accent) 56%, transparent);
+    border-radius: 0.65rem;
+    background: color-mix(in srgb, var(--theme-accent) 18%, rgb(14 17 25 / 76%));
+    color: #fff;
+    font-size: 0.76rem;
+    font-weight: 650;
+    transition: background 180ms ease, transform 180ms ease;
+}
+
+.seasonal-event-banner__action:hover {
+    transform: translateY(-1px);
+    background: color-mix(in srgb, var(--theme-accent) 32%, rgb(14 17 25 / 70%));
+}
+
+.seasonal-event-banner__art {
+    position: absolute;
+    top: 50%;
+    right: clamp(1.5rem, 8vw, 8rem);
+    display: grid;
+    width: clamp(9rem, 20vw, 15rem);
+    aspect-ratio: 1;
+    place-items: center;
+    color: color-mix(in srgb, var(--theme-accent) 80%, white);
+    transform: translateY(-50%);
+}
+
+.seasonal-event-banner__art-orbit {
+    position: absolute;
+    border: 1px solid color-mix(in srgb, var(--theme-accent) 32%, transparent);
+    border-radius: 50%;
+}
+
+.seasonal-event-banner__art-orbit--outer {
+    inset: 0;
+}
+
+.seasonal-event-banner__art-orbit--inner {
+    inset: 12%;
+    border-style: dashed;
+    opacity: 0.7;
+    transform: rotate(-18deg);
+}
+
+.seasonal-event-banner__art-icon {
+    width: 40%;
+    height: 40%;
+    filter: drop-shadow(0 0 1.4rem color-mix(in srgb, var(--theme-accent) 44%, transparent));
+}
+
+.seasonal-event-banner__spark {
+    position: absolute;
+    color: color-mix(in srgb, var(--theme-accent) 70%, white);
+}
+
+.seasonal-event-banner__spark--one {
+    top: 9%;
+    right: 12%;
+}
+
+.seasonal-event-banner__spark--two {
+    bottom: 13%;
+    left: 8%;
+}
+
+.seasonal-featured-card__poster {
+    border: 1px solid color-mix(in srgb, var(--theme-accent) 18%, rgb(255 255 255 / 8%));
+    box-shadow: 0 0.7rem 1.5rem rgb(0 0 0 / 20%);
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.seasonal-featured-card:hover .seasonal-featured-card__poster {
+    border-color: color-mix(in srgb, var(--theme-accent) 68%, white);
+    box-shadow: 0 0.8rem 2rem color-mix(in srgb, var(--theme-accent) 20%, transparent);
+}
+
+:root[data-seasonal-theme]:not([data-seasonal-theme="default"]) header {
+    border-color: color-mix(in srgb, var(--theme-accent) 28%, transparent);
+    box-shadow: 0 0.5rem 2.5rem color-mix(in srgb, var(--theme-accent) 7%, transparent);
+}
+
+@media (max-width: 640px) {
+    .seasonal-event-banner {
+        min-height: 13.75rem;
+        padding: 1.35rem;
+    }
+
+    .seasonal-event-banner__copy {
+        max-width: 75%;
+    }
+
+    .seasonal-event-banner__art {
+        right: -1.8rem;
+        width: 9.5rem;
+        opacity: 0.72;
+    }
+
+    .seasonal-event-banner__copy > p {
+        max-width: 27rem;
+    }
 }
 
 @media (max-width: 380px) {

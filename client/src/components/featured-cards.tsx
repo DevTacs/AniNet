@@ -28,9 +28,9 @@ export default function FeaturedCards({data}: {data: AnimeDetails[]}) {
                                 <div
                                     key={anime._id}
                                     onClick={() => handleOnClick(anime._id)}
-                                    className="group cursor-pointer">
+                                    className="group cursor-pointer seasonal-featured-card">
                                     {/* Card */}
-                                    <div className="relative overflow-hidden rounded-xl bg-white/5 hover:scale-105 transition">
+                                    <div className="seasonal-featured-card__poster relative overflow-hidden rounded-xl bg-white/5 hover:scale-105 transition">
                                         <WatchlistButton animeId={anime._id} />
                                         {/* Image */}
                                         <AnimeImage

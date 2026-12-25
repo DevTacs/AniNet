@@ -1,6 +1,7 @@
 import DesktopLayout from "@/components/header/desktop-layout"
 import MobileLayout from "@/components/header/mobile-layout"
 import SeasonalLogo from "@/components/header/seasonal-logo"
+import SeasonalEventBanner from "@/components/header/seasonal-event-banner"
 import WatchPartyPanel from "@/components/watch-together/video-call"
 import {
     clearRoomParamFromUrl,
@@ -148,6 +149,8 @@ function RootComponent() {
                     />
                 )}
             </header>
+
+            <SeasonalEventBanner />
 
             <main className="bg-background text-foreground min-h-screen relative">
                 <Outlet />
